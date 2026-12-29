@@ -152,3 +152,13 @@ test('serves favicon suite and web manifest', async ({ request }) => {
     expect((res.headers()['content-type'] ?? '').toLowerCase(), `${path} type`).toContain(typePart)
   }
 })
+
+test('sets security headers on HTML responses', async ({ request }) => {
+  const res = await request.get('/en')
+  expect(res.status()).toBe(200)
+  const h = res.headers()
+  expect(h['x-content-type-options']).toBe('nosniff')
+  expect(h['x-frame-options']).toBe('DENY')
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin')
+  expect(h['cross-origin-opener-policy']).toBe('same-origin')
+})
