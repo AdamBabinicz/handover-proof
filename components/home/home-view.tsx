@@ -23,8 +23,8 @@ export function HomeView({
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
       <section className="grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:py-20">
         <div>
-          <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            <span aria-hidden="true" className="h-px w-8 bg-border" />
+          <p className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground sm:gap-3 sm:text-xs sm:tracking-widest">
+            <span aria-hidden="true" className="h-px w-6 shrink-0 bg-border sm:w-8" />
             {dictionary.home.eyebrow}
           </p>
           <h1 className="mt-4 max-w-xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">

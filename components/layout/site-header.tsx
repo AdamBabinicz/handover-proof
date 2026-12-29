@@ -45,7 +45,7 @@ export function SiteHeader({
 
         <nav
           aria-label={dictionary.nav.label}
-          className="order-3 -mx-4 flex w-[calc(100%+2rem)] items-center gap-0.5 overflow-x-auto border-t border-border px-3 py-1 md:order-2 md:mx-0 md:ml-auto md:w-auto md:border-t-0 md:px-0 md:py-0"
+          className="order-3 -mx-4 flex w-[calc(100%+2rem)] flex-wrap items-center gap-1 border-t border-border px-4 py-1.5 md:order-2 md:mx-0 md:ml-auto md:w-auto md:flex-nowrap md:gap-0.5 md:border-t-0 md:px-0 md:py-0"
         >
           {ROUTE_ORDER.map((route) => {
             const active = activeRoute === route
@@ -55,7 +55,7 @@ export function SiteHeader({
                 href={routePath(locale, route)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'inline-flex min-h-11 shrink-0 items-center rounded-sm px-3 font-mono text-xs uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'inline-flex min-h-11 shrink-0 items-center rounded-sm px-2.5 font-mono text-[11px] uppercase tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-3 sm:text-xs sm:tracking-wider',
                   active
                     ? 'bg-foreground text-background'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',

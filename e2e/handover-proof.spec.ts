@@ -246,3 +246,25 @@ test('shows interactive before/after slider and side-by-side mode on /en/inspect
   await expect(page.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('header [style], main [style], footer [style]')).toHaveCount(0)
 })
+
+test('keeps all navigation links inside 360x800 mobile viewport with no horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  for (const path of ['/pl', '/en']) {
+    await page.goto(path)
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }))
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
+
+    const links = page.locator('header nav a')
+    const count = await links.count()
+    expect(count).toBe(5)
+    for (let i = 0; i < count; i++) {
+      const box = await links.nth(i).boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.x).toBeGreaterThanOrEqual(0)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(360.5)
+    }
+  }
+})
