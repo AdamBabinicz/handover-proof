@@ -33,6 +33,7 @@ export function SampleCaseGrid({
               alt={copy.alt}
               width={sampleCase.after.width}
               height={sampleCase.after.height}
+              sizes="(min-width: 1152px) 360px, (min-width: 768px) calc((100vw - 5.5rem) / 3), calc(100vw - 2rem)"
               className="aspect-[4/3] w-full object-cover"
             />
             <div className="flex flex-1 flex-col p-4 sm:p-5">
