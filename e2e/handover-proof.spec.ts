@@ -174,3 +174,44 @@ test('serves robots.txt and localized sitemap.xml', async ({ request }) => {
   expect(xml).toContain('/en/inspect')
   expect(xml).toContain('/pl/inspekcja')
 })
+
+test('persists converted AVIF slot across reload, exports manifest JSON, and clears cleanly', async ({ page }) => {
+  const png = await sharp({
+    create: { width: 100, height: 80, channels: 4, background: { r: 30, g: 120, b: 90, alpha: 1 } },
+  }).png().toBuffer()
+
+  await page.goto('/en/inspect')
+  const convPromise = page.waitForResponse((r) => r.url().includes('/api/convert-avif') && r.request().method() === 'POST')
+  await page.locator('input[type="file"][accept*="image/png"]').nth(0).setInputFiles({
+    name: 'persist.png',
+    mimeType: 'image/png',
+    buffer: png,
+  })
+  const convRes = await convPromise
+  expect(convRes.status()).toBe(200)
+  const expectedSha = convRes.headers()['x-sha256']!
+  expect(expectedSha).toMatch(/^[0-9a-f]{64}$/)
+
+  await expect(page.getByText('Converted to AVIF')).toBeVisible()
+  await page.waitForTimeout(300)
+
+  await page.reload()
+  await expect(page.getByText('Converted to AVIF')).toBeVisible()
+  await expect(page.getByText(expectedSha.slice(0, 12))).toBeVisible()
+
+  const dlPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download manifest (JSON)' }).click()
+  const download = await dlPromise
+  const stream = await download.createReadStream()
+  const chunks: Buffer[] = []
+  for await (const chunk of stream!) chunks.push(Buffer.from(chunk))
+  const manifest = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  expect(manifest.schema).toBe('handoverproof.session/v1')
+  expect(manifest.photoCount).toBe(1)
+  expect(manifest.entries[0].sha256).toBe(expectedSha)
+
+  await page.getByRole('button', { name: 'Clear session' }).click()
+  await expect(page.getByText('No photos added yet.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('No photos added yet.')).toBeVisible()
+})

@@ -163,6 +163,10 @@ export interface LocaleDictionary {
     analyzeCostLabel: string
     analyzeTokensLabel: string
     analyzeModelLabel: string
+    downloadAvif: string
+    exportManifest: string
+    clearSession: string
+    savedLocallyNote: string
   }
   compare: {
     eyebrow: string

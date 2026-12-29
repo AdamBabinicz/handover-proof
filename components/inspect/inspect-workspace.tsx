@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Download, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { UploadZone, type PhotoSlot } from '@/components/inspect/upload-zone'
 import {
@@ -24,6 +24,13 @@ import {
   revokePreviewUrl,
   type LiveAnalysisData,
 } from '@/lib/image-pipeline'
+import {
+  buildSessionManifest,
+  clearAllStoredSlots,
+  deleteStoredSlot,
+  loadAllStoredSlots,
+  saveStoredSlot,
+} from '@/lib/session-store'
 import type {
   InspectionProfile,
   Side,
@@ -73,7 +80,37 @@ export function InspectWorkspace({
 
   useEffect(() => {
     const urls = previewUrlsRef.current
+    let cancelled = false
+
+    void loadAllStoredSlots().then((stored) => {
+      if (cancelled || stored.length === 0) return
+      const restored: SlotMap = {}
+      for (const item of stored) {
+        const key = item.key as SlotKey
+        if (uploadSeqRef.current[key]) continue
+        const href = URL.createObjectURL(item.blob)
+        urls[key] = href
+        restored[key] = {
+          asset: item.asset,
+          previewUrl: href,
+          conversion: {
+            status: item.asset.conversion === 'already-avif' ? 'already-avif' : 'converted',
+            endpoint: '/api/convert-avif',
+            href,
+            sha256: item.asset.sha256 ?? null,
+            width: item.asset.width,
+            height: item.asset.height,
+            normalizedSizeBytes: item.asset.normalizedSizeBytes ?? item.blob.size,
+          },
+        }
+      }
+      if (Object.keys(restored).length > 0) {
+        setSlots((previous) => ({ ...restored, ...previous }))
+      }
+    })
+
     return () => {
+      cancelled = true
       for (const url of Object.values(urls)) revokePreviewUrl(url)
     }
   }, [])
@@ -172,6 +209,26 @@ export function InspectWorkspace({
       ...previous,
       [key]: { asset: updatedAsset, previewUrl: nextPreviewUrl, conversion },
     }))
+
+    if (
+      conversion.href &&
+      (conversion.status === 'converted' || conversion.status === 'already-avif')
+    ) {
+      void fetch(conversion.href)
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          if (!blob || uploadSeqRef.current[key] !== seq) return
+          return saveStoredSlot({
+            key,
+            asset: updatedAsset,
+            blob,
+            savedAt: new Date().toISOString(),
+          })
+        })
+        .catch(() => {
+          // Ignore local IndexedDB persistence errors cleanly
+        })
+    }
   }
 
   function clearPhoto(zoneId: SurfaceZoneId, side: Side) {
@@ -196,6 +253,52 @@ export function InspectWorkspace({
       delete next[key]
       return next
     })
+    void deleteStoredSlot(key)
+  }
+
+  function handleExportManifest() {
+    const assets = Object.values(slots)
+      .filter((slot): slot is PhotoSlot => Boolean(slot))
+      .map((slot) => slot.asset)
+    const completedAnalyses: Partial<Record<SurfaceZoneId, LiveAnalysisData>> = {}
+    for (const [zId, state] of Object.entries(analyses)) {
+      if (state?.status === 'ok') {
+        completedAnalyses[zId as SurfaceZoneId] = state.data
+      }
+    }
+    const manifest = buildSessionManifest({
+      assets,
+      video,
+      analyses: completedAnalyses,
+    })
+    const blob = new Blob([JSON.stringify(manifest, null, 2)], {
+      type: 'application/json',
+    })
+    const href = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = href
+    link.download = `handoverproof-session-${manifest.exportedAt.slice(0, 10)}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+
+  function handleClearSession() {
+    for (const key of Object.keys(previewUrlsRef.current) as SlotKey[]) {
+      uploadSeqRef.current[key] = (uploadSeqRef.current[key] ?? 0) + 1
+      revokePreviewUrl(previewUrlsRef.current[key])
+      delete previewUrlsRef.current[key]
+    }
+    for (const zone of zones) {
+      analysisSeqRef.current[zone.id] = (analysisSeqRef.current[zone.id] ?? 0) + 1
+    }
+    setSlots({})
+    setErrors({})
+    setAnalyses({})
+    setVideo(null)
+    setVideoError(null)
+    void clearAllStoredSlots()
   }
 
   function handleVideo(file: File) {
@@ -494,19 +597,43 @@ export function InspectWorkspace({
               total: totalCount,
             })}
           </p>
-          {filledCount === 0 ? (
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-              {dictionary.inspect.sessionEmpty}
-            </p>
-          ) : null}
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+            {filledCount === 0
+              ? dictionary.inspect.sessionEmpty
+              : dictionary.inspect.savedLocallyNote}
+          </p>
         </div>
-        <ActionLink
-          href={routePath(locale, 'compare')}
-          className="shrink-0"
-        >
-          {dictionary.inspect.sessionContinue}
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </ActionLink>
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {filledCount > 0 ? (
+            <>
+              <ActionButton
+                type="button"
+                variant="secondary"
+                onClick={handleExportManifest}
+                className="shrink-0"
+              >
+                <Download aria-hidden="true" className="size-4" />
+                {dictionary.inspect.exportManifest}
+              </ActionButton>
+              <ActionButton
+                type="button"
+                variant="ghost"
+                onClick={handleClearSession}
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
+                {dictionary.inspect.clearSession}
+              </ActionButton>
+            </>
+          ) : null}
+          <ActionLink
+            href={routePath(locale, 'compare')}
+            className="shrink-0"
+          >
+            {dictionary.inspect.sessionContinue}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </ActionLink>
+        </div>
       </section>
     </div>
   )

@@ -243,6 +243,10 @@ const en = {
     analyzeCostLabel: 'Est. cost',
     analyzeTokensLabel: 'Tokens',
     analyzeModelLabel: 'Model',
+    downloadAvif: 'Download AVIF',
+    exportManifest: 'Download manifest (JSON)',
+    clearSession: 'Clear session',
+    savedLocallyNote: 'Normalized AVIF photos and SHA-256 hashes are saved locally in this browser (IndexedDB) until you clear them.',
   },
   compare: {
     eyebrow: 'Step 2 · Compare',

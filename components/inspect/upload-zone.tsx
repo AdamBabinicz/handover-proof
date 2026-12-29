@@ -1,10 +1,11 @@
 'use client'
 
-import { ImagePlus, TriangleAlert, Upload, X } from 'lucide-react'
+import { Download, ImagePlus, TriangleAlert, Upload, X } from 'lucide-react'
 import { useState, type DragEvent } from 'react'
 import { AssetMetadata } from '@/components/inspect/asset-metadata'
 import { ActionButton } from '@/components/shared/action'
 import { formatBytes } from '@/lib/format'
+import { avifDownloadName } from '@/lib/session-store'
 import {
   ACCEPTED_IMAGE_ACCEPT_ATTR,
   type AvifConversionResult,
@@ -154,7 +155,18 @@ export function UploadZone({
             conversion={slot.conversion}
             dictionary={dictionary}
           />
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
+            {slot.conversion?.href &&
+            (slot.asset.conversion === 'converted' || slot.asset.conversion === 'already-avif') ? (
+              <a
+                href={slot.conversion.href}
+                download={avifDownloadName(zoneId, side, slot.asset.sha256)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Download aria-hidden="true" className="size-4" />
+                {dictionary.inspect.downloadAvif}
+              </a>
+            ) : null}
             <ActionButton
               variant="ghost"
               onClick={onClear}

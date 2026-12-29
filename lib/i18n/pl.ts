@@ -245,6 +245,10 @@ const pl = {
     analyzeCostLabel: 'Szac. koszt',
     analyzeTokensLabel: 'Tokeny',
     analyzeModelLabel: 'Model',
+    downloadAvif: 'Pobierz AVIF',
+    exportManifest: 'Pobierz manifest (JSON)',
+    clearSession: 'Wyczyść sesję',
+    savedLocallyNote: 'Znormalizowane zdjęcia AVIF i skróty SHA-256 są zapisywane lokalnie w tej przeglądarce (IndexedDB) do czasu wyczyszczenia.',
   },
   compare: {
     eyebrow: 'Krok 2 · Porównanie',
