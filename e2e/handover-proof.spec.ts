@@ -215,3 +215,18 @@ test('persists converted AVIF slot across reload, exports manifest JSON, and cle
   await page.reload()
   await expect(page.getByText('No photos added yet.')).toBeVisible()
 })
+
+test('verifies authentic sample AVIF and flags a 1-byte tampered copy on /en/report', async ({ page }) => {
+  const original = await readFile('public/samples/bumper-before.avif')
+  const tampered = Buffer.from(original)
+  tampered[tampered.length - 1] ^= 0xff
+
+  await page.goto('/en/report?case=front-bumper-scratch')
+  const verifierInput = page.locator('#verify-target-file')
+
+  await verifierInput.setInputFiles({ name: 'bumper-before.avif', mimeType: 'image/avif', buffer: original })
+  await expect(page.getByText(/Integrity verified/i)).toBeVisible()
+
+  await verifierInput.setInputFiles({ name: 'bumper-tampered.avif', mimeType: 'image/avif', buffer: tampered })
+  await expect(page.getByText(/Hash mismatch/i)).toBeVisible()
+})

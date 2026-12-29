@@ -2,6 +2,7 @@
 
 import { ArrowLeft, FileJson, Printer } from 'lucide-react'
 import { CaseSwitcher } from '@/components/compare/case-switcher'
+import { IntegrityVerifier } from '@/components/report/integrity-verifier'
 import { ReportDocument } from '@/components/report/report-document'
 import { ActionButton, ActionLink } from '@/components/shared/action'
 import { PageHeading } from '@/components/shared/page-heading'
@@ -93,6 +94,7 @@ export function ReportView({
       <div className="mt-8 print:mt-0">
         <ReportDocument report={report} dictionary={dictionary} />
       </div>
+      <IntegrityVerifier report={report} dictionary={dictionary} />
     </div>
   )
 }

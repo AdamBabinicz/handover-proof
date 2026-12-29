@@ -233,6 +233,21 @@ export interface LocaleDictionary {
     signatureReturn: string
     signatureLine: string
     documentFooter: string
+    verifyTitle: string
+    verifyLead: string
+    verifyHashLabel: string
+    verifyHashPlaceholder: string
+    verifyLoadManifest: string
+    verifySourceManual: string
+    verifySourceReport: string
+    verifyHashInvalid: string
+    verifyInvalidManifest: string
+    verifyNoExpected: string
+    verifyFileLabel: string
+    verifyFilePrompt: string
+    verifyLocalOnly: string
+    verifyMatch: string
+    verifyMismatch: string
   }
   benchmark: {
     eyebrow: string
