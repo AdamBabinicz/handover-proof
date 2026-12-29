@@ -109,7 +109,7 @@ const en = {
     'wheel-curb-rash': {
       title: 'Curb rash on alloy rim',
       note:
-        'Scraped gouges along the lower-right rim lip, already visible at pickup. Pre-existing wear.',
+        'Subtle curb rash along the lower-right rim lip, absent in the pickup photo. New damage.',
     },
     'wheel-tyre-dust': {
       title: 'Tyre sidewall dust',
@@ -135,8 +135,8 @@ const en = {
     'alloy-wheel-curb-mark': {
       title: 'Alloy Wheel Curb Mark',
       summary:
-        'Curb rash on the rim lip was already there at pickup, so the renter should not be charged for it.',
-      outcome: '1 wear · 1 noise filtered',
+        'Light curb rash appears on the lower rim lip at return, while dry dust on the tire sidewall is filtered as noise.',
+      outcome: '1 new damage · 1 noise filtered',
       alt: 'Silver alloy wheel with scraped curb rash on the lower-right rim lip',
     },
   },
@@ -175,7 +175,7 @@ const en = {
     samplesTitle: 'Sample cases',
     samplesLead:
       'Three illustrative handovers that show how the comparison classifies what changed. Every case opens straight into the Compare view.',
-    samplesNote: 'Illustrative preview data — not recorded customer vehicles.',
+    samplesNote: 'AI-edited demo pairs for illustration — not recorded customer vehicles.',
     honestyTitle: 'What this build is not',
     honestyPoints: [
       'No live inference — findings come from a bundled sample set.',

@@ -96,7 +96,9 @@ test('report exposes verified disk SHA-256 digests and benchmark shows measured 
 
   await page.goto('/en/benchmark')
   const benchText = await page.locator('main').innerText()
-  expect(benchText).toContain('87.63%')
+  expect(benchText).toContain('10.72%')
+  expect(benchText).toContain('15.54%')
+  expect(benchText).toContain('4.35%')
   expect(benchText.toLowerCase()).toContain('awaiting')
 })
 

@@ -109,7 +109,7 @@ const pl = {
     'wheel-curb-rash': {
       title: 'Otarcia felgi od krawężnika',
       note:
-        'Zadrapania na dolnym prawym rancie felgi, widoczne już przy wydaniu. Wcześniejsze zużycie.',
+        'Subtelne otarcie na dolnym prawym rancie felgi, nieobecne na zdjęciu z wydania. Nowe uszkodzenie.',
     },
     'wheel-tyre-dust': {
       title: 'Kurz na boku opony',
@@ -136,8 +136,8 @@ const pl = {
     'alloy-wheel-curb-mark': {
       title: 'Otarcie felgi od krawężnika',
       summary:
-        'Otarcia na rancie felgi były już przy wydaniu, więc najemca nie powinien za nie płacić.',
-      outcome: '1 wcześniejsze zużycie · 1 odfiltrowany szum',
+        'Przy zwrocie pojawia się lekkie otarcie na dolnym rancie felgi, a suchy kurz na boku opony jest odfiltrowany jako szum.',
+      outcome: '1 nowe uszkodzenie · 1 odfiltrowany szum',
       alt: 'Srebrna felga aluminiowa z otarciami na dolnym prawym rancie',
     },
   },
@@ -176,7 +176,7 @@ const pl = {
     samplesTitle: 'Przykładowe sprawy',
     samplesLead:
       'Trzy przykładowe protokoły pokazujące, jak porównanie klasyfikuje zmiany.',
-    samplesNote: 'Dane ilustracyjne — to nie są zarejestrowane pojazdy klientów.',
+    samplesNote: 'Pary demonstracyjne wygenerowane do podglądu — to nie są rzeczywiste pojazdy klientów.',
     honestyTitle: 'Czym ten build nie jest',
     honestyPoints: [
       'Brak wnioskowania na żywo — ustalenia pochodzą z dołączonego zestawu przykładowego.',
