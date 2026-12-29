@@ -7,7 +7,9 @@ import {
   VideoSlot,
   type VideoSlotValue,
 } from '@/components/inspect/video-slot'
-import { ActionLink } from '@/components/shared/action'
+import { ActionButton, ActionLink } from '@/components/shared/action'
+import { severityStyles } from '@/components/shared/severity'
+import { formatBox } from '@/lib/format'
 import { fmt } from '@/lib/i18n/format'
 import type { Locale } from '@/lib/i18n/registry'
 import { routePath } from '@/lib/i18n/routes'
@@ -18,7 +20,9 @@ import {
   isAcceptedVideo,
   readImagePreview,
   requestAvifConversion,
+  requestZoneAnalysis,
   revokePreviewUrl,
+  type LiveAnalysisData,
 } from '@/lib/image-pipeline'
 import type {
   InspectionProfile,
@@ -36,14 +40,22 @@ function slotKey(zoneId: SurfaceZoneId, side: Side): SlotKey {
 
 const SIDES: Side[] = ['pickup', 'return']
 
+type ZoneAnalysisState =
+  | { status: 'loading' }
+  | { status: 'ok'; data: LiveAnalysisData }
+  | { status: 'not-configured'; message: string }
+  | { status: 'error'; message: string }
+
 export function InspectWorkspace({
   locale,
   dictionary,
   profile,
+  liveModelAvailable,
 }: {
   locale: Locale
   dictionary: LocaleDictionary
   profile: InspectionProfile
+  liveModelAvailable: boolean
 }) {
   const zones = useMemo(
     () => [...profile.zones].sort((a, b) => a.order - b.order),
@@ -55,7 +67,9 @@ export function InspectWorkspace({
   const [video, setVideo] = useState<VideoSlotValue | null>(null)
   const [videoError, setVideoError] = useState<string | null>(null)
   const previewUrlsRef = useRef<Partial<Record<SlotKey, string | null>>>({})
+  const [analyses, setAnalyses] = useState<Partial<Record<SurfaceZoneId, ZoneAnalysisState>>>({})
   const uploadSeqRef = useRef<Partial<Record<SlotKey, number>>>({})
+  const analysisSeqRef = useRef<Partial<Record<SurfaceZoneId, number>>>({})
 
   useEffect(() => {
     const urls = previewUrlsRef.current
@@ -90,6 +104,13 @@ export function InspectWorkspace({
 
     const seq = (uploadSeqRef.current[key] ?? 0) + 1
     uploadSeqRef.current[key] = seq
+    analysisSeqRef.current[zoneId] = (analysisSeqRef.current[zoneId] ?? 0) + 1
+    setAnalyses((previous) => {
+      if (!previous[zoneId]) return previous
+      const next = { ...previous }
+      delete next[zoneId]
+      return next
+    })
 
     const preview = await readImagePreview(file)
     if (uploadSeqRef.current[key] !== seq) {
@@ -156,6 +177,13 @@ export function InspectWorkspace({
   function clearPhoto(zoneId: SurfaceZoneId, side: Side) {
     const key = slotKey(zoneId, side)
     uploadSeqRef.current[key] = (uploadSeqRef.current[key] ?? 0) + 1
+    analysisSeqRef.current[zoneId] = (analysisSeqRef.current[zoneId] ?? 0) + 1
+    setAnalyses((previous) => {
+      if (!previous[zoneId]) return previous
+      const next = { ...previous }
+      delete next[zoneId]
+      return next
+    })
     revokePreviewUrl(previewUrlsRef.current[key])
     delete previewUrlsRef.current[key]
     setSlots((previous) => {
@@ -177,6 +205,54 @@ export function InspectWorkspace({
     }
     setVideoError(null)
     setVideo({ name: file.name, sizeBytes: file.size, type: file.type })
+  }
+
+  const activePickup = slots[slotKey(activeZone.id, 'pickup')]
+  const activeReturn = slots[slotKey(activeZone.id, 'return')]
+  const canAnalyzeZone = Boolean(
+    activePickup?.previewUrl &&
+      activeReturn?.previewUrl &&
+      activePickup.conversion?.status !== 'pending-endpoint' &&
+      activeReturn.conversion?.status !== 'pending-endpoint',
+  )
+  const activeAnalysis = analyses[activeZone.id]
+
+  async function handleAnalyzeZone(zoneId: SurfaceZoneId) {
+    const pickup = slots[slotKey(zoneId, 'pickup')]
+    const ret = slots[slotKey(zoneId, 'return')]
+    if (!pickup?.previewUrl || !ret?.previewUrl) return
+
+    const seq = (analysisSeqRef.current[zoneId] ?? 0) + 1
+    analysisSeqRef.current[zoneId] = seq
+    setAnalyses((previous) => ({ ...previous, [zoneId]: { status: 'loading' } }))
+
+    const response = await requestZoneAnalysis({
+      caseRef: `inspect-${zoneId}`,
+      zoneId,
+      beforePreviewUrl: pickup.previewUrl,
+      afterPreviewUrl: ret.previewUrl,
+      beforeSha256: pickup.asset.sha256 ?? null,
+      afterSha256: ret.asset.sha256 ?? null,
+    })
+
+    if (analysisSeqRef.current[zoneId] !== seq) return
+
+    if (response.ok) {
+      setAnalyses((previous) => ({
+        ...previous,
+        [zoneId]: { status: 'ok', data: response.result },
+      }))
+    } else if (response.status === 503 && response.code === 'nebius-not-configured') {
+      setAnalyses((previous) => ({
+        ...previous,
+        [zoneId]: { status: 'not-configured', message: response.message },
+      }))
+    } else {
+      setAnalyses((previous) => ({
+        ...previous,
+        [zoneId]: { status: 'error', message: response.message },
+      }))
+    }
   }
 
   function zoneStatusText(count: number): string {
@@ -272,6 +348,123 @@ export function InspectWorkspace({
           })}
         </div>
       </fieldset>
+
+      {canAnalyzeZone ? (
+        <section
+          aria-labelledby="zone-analysis-title"
+          className="mt-6 rounded-lg border border-border bg-card p-4 sm:p-5"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="zone-analysis-title" className="text-sm font-semibold">
+                {dictionary.inspect.analyzeTitle}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {liveModelAvailable
+                  ? dictionary.inspect.analyzeReady
+                  : dictionary.inspect.analyzePreviewNote}
+              </p>
+            </div>
+            <ActionButton
+              type="button"
+              variant="secondary"
+              disabled={activeAnalysis?.status === 'loading'}
+              onClick={() => handleAnalyzeZone(activeZone.id)}
+              className="shrink-0"
+            >
+              {activeAnalysis?.status === 'loading'
+                ? dictionary.inspect.analyzeRunning
+                : dictionary.inspect.analyzeButton}
+            </ActionButton>
+          </div>
+
+          {activeAnalysis?.status === 'not-configured' ? (
+            <div
+              role="status"
+              className="mt-4 rounded-md border border-dashed border-border bg-muted/40 p-3 text-sm"
+            >
+              <p className="font-medium">{dictionary.inspect.analyzeNotConfigured}</p>
+              <p className="mt-1 font-mono text-xs text-muted-foreground">
+                {activeAnalysis.message}
+              </p>
+            </div>
+          ) : null}
+
+          {activeAnalysis?.status === 'error' ? (
+            <div
+              role="alert"
+              className="mt-4 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm"
+            >
+              <p className="font-medium text-destructive">{dictionary.inspect.analyzeFailed}</p>
+              <p className="mt-1 font-mono text-xs text-muted-foreground">
+                {activeAnalysis.message}
+              </p>
+            </div>
+          ) : null}
+
+          {activeAnalysis?.status === 'ok' ? (
+            <div className="mt-4 space-y-3 border-t border-border pt-4">
+              <dl className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
+                <div>
+                  <dt className="inline uppercase tracking-wider">{dictionary.inspect.analyzeModelLabel}: </dt>
+                  <dd className="inline text-foreground">{activeAnalysis.data.model}</dd>
+                </div>
+                <div>
+                  <dt className="inline uppercase tracking-wider">{dictionary.inspect.analyzeLatencyLabel}: </dt>
+                  <dd className="inline text-foreground">{activeAnalysis.data.latencyMs} ms</dd>
+                </div>
+                {activeAnalysis.data.usage ? (
+                  <div>
+                    <dt className="inline uppercase tracking-wider">{dictionary.inspect.analyzeTokensLabel}: </dt>
+                    <dd className="inline text-foreground">
+                      {activeAnalysis.data.usage.inputTokens} in / {activeAnalysis.data.usage.outputTokens} out
+                    </dd>
+                  </div>
+                ) : null}
+                {activeAnalysis.data.estimatedCostUsd !== null ? (
+                  <div>
+                    <dt className="inline uppercase tracking-wider">{dictionary.inspect.analyzeCostLabel}: </dt>
+                    <dd className="inline text-foreground">
+                      ${activeAnalysis.data.estimatedCostUsd.toFixed(6)}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+
+              {activeAnalysis.data.findings.length === 0 ? (
+                <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
+                  {dictionary.inspect.analyzeEmpty}
+                </p>
+              ) : (
+                <ul className="grid gap-2">
+                  {activeAnalysis.data.findings.map((finding, index) => {
+                    const styles = severityStyles[finding.severity]
+                    return (
+                      <li
+                        key={`${finding.severity}-${finding.box.x}-${finding.box.y}-${index}`}
+                        className="rounded-md border border-border bg-background p-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span aria-hidden="true" className={cn('size-2 rounded-full', styles.dot)} />
+                          <span className="text-sm font-semibold">
+                            {dictionary.status[finding.severity].label}
+                          </span>
+                          <span className="ml-auto font-mono text-xs text-muted-foreground">
+                            {dictionary.zones[finding.zoneId]} · {formatBox(finding.box)}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                          {finding.rationale}
+                        </p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <VideoSlot
         dictionary={dictionary}

@@ -151,6 +151,18 @@ export interface LocaleDictionary {
     sessionEmpty: string
     sessionContinue: string
     localOnlyNotice: string
+    analyzeTitle: string
+    analyzeButton: string
+    analyzeRunning: string
+    analyzeReady: string
+    analyzePreviewNote: string
+    analyzeNotConfigured: string
+    analyzeFailed: string
+    analyzeEmpty: string
+    analyzeLatencyLabel: string
+    analyzeCostLabel: string
+    analyzeTokensLabel: string
+    analyzeModelLabel: string
   }
   compare: {
     eyebrow: string

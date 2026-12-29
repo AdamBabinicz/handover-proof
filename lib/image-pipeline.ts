@@ -194,3 +194,108 @@ export async function requestAvifConversion(
     }
   }
 }
+
+export const ANALYZE_ENDPOINT = '/api/analyze'
+
+export interface LiveFindingDraft {
+  severity: 'new-damage' | 'pre-existing-wear' | 'filtered-noise'
+  zoneId: SurfaceZoneId
+  box: { x: number; y: number; width: number; height: number }
+  rationale: string
+}
+
+export interface LiveAnalysisData {
+  model: string
+  findings: LiveFindingDraft[]
+  usage: { inputTokens: number; outputTokens: number } | null
+  estimatedCostUsd: number | null
+  latencyMs: number
+}
+
+export type LiveAnalysisResponse =
+  | { ok: true; result: LiveAnalysisData }
+  | { ok: false; status: number; code: string; message: string }
+
+export async function blobUrlToDataUrl(blobUrl: string): Promise<string> {
+  const response = await fetch(blobUrl)
+  if (!response.ok) {
+    throw new Error('Could not read normalized image bytes from browser memory.')
+  }
+  const blob = await response.blob()
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result)
+      } else {
+        reject(new Error('Could not encode image as base64 data URL.'))
+      }
+    }
+    reader.onerror = () => reject(new Error('Could not read image bytes.'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+export interface ZoneAnalysisRequest {
+  caseRef: string
+  zoneId: SurfaceZoneId
+  beforePreviewUrl: string
+  afterPreviewUrl: string
+  beforeSha256: string | null
+  afterSha256: string | null
+}
+
+/**
+ * Calls POST /api/analyze with base64 data URLs of the current zone pair.
+ * Never fabricates findings when the server returns 503 or an error.
+ */
+export async function requestZoneAnalysis(
+  request: ZoneAnalysisRequest,
+): Promise<LiveAnalysisResponse> {
+  try {
+    const [beforeDataUrl, afterDataUrl] = await Promise.all([
+      blobUrlToDataUrl(request.beforePreviewUrl),
+      blobUrlToDataUrl(request.afterPreviewUrl),
+    ])
+
+    const response = await fetch(ANALYZE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        caseRef: request.caseRef,
+        zoneId: request.zoneId,
+        beforeDataUrl,
+        afterDataUrl,
+        beforeSha256: request.beforeSha256 ?? undefined,
+        afterSha256: request.afterSha256 ?? undefined,
+      }),
+    })
+
+    const payload = (await response.json().catch(() => null)) as
+      | { ok?: true; result?: LiveAnalysisData }
+      | { error?: string; message?: string }
+      | null
+
+    if (response.ok && payload && 'ok' in payload && payload.ok && payload.result) {
+      return { ok: true, result: payload.result }
+    }
+
+    const code =
+      payload && 'error' in payload && typeof payload.error === 'string'
+        ? payload.error
+        : `http-${response.status}`
+    const message =
+      payload && 'message' in payload && typeof payload.message === 'string'
+        ? payload.message
+        : `HTTP ${response.status}`
+
+    return { ok: false, status: response.status, code, message }
+  } catch (error) {
+    return {
+      ok: false,
+      status: 0,
+      code: 'network-error',
+      message: error instanceof Error ? error.message : 'Network error',
+    }
+  }
+}

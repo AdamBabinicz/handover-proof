@@ -30,7 +30,7 @@ const en = {
     skipToContent: 'Skip to content',
     previewBadge: 'Preview mode — sample findings',
     previewNotice:
-      'Preview mode — sample findings. No live vision model is connected, and nothing you upload leaves this browser.',
+      'Preview mode — sample findings. Uploaded images are normalized to AVIF and hashed by /api/convert-avif; live vision inference requires NEBIUS_API_KEY.',
     previewMode: 'Preview',
     startInspection: 'Start an inspection',
     openInCompare: 'Open in Compare',
@@ -39,7 +39,7 @@ const en = {
     pendingHash: 'sha256 — pending capture',
     liveModelLabel: 'Nebius VL',
     liveModelOff: 'Not connected — preview mode',
-    liveModelOn: 'API key detected — live calls are not enabled in preview',
+    liveModelOn: 'API key detected — live zone analysis enabled via /api/analyze',
   },
   notFound: {
     eyebrow: 'Error 404',
@@ -179,11 +179,11 @@ const en = {
     honestyTitle: 'What this build is not',
     honestyPoints: [
       'No live inference — findings come from a bundled sample set.',
-      'No stored uploads — previews stay in your browser tab.',
+      'No stored uploads — /api/convert-avif normalizes bytes in memory and returns AVIF + SHA-256.',
       'No benchmark claims — the harness starts empty until real runs are recorded.',
     ],
     honestyFootnote:
-      'This is a UI skeleton in preview mode. The seams for a Nemotron 3.5 Super VL call and AVIF conversion are defined and labelled, but not active.',
+      'AVIF conversion, SHA-256 hashing and the deterministic pixel-diff baseline run for real. Live Nemotron 3.5 Super VL calls activate once NEBIUS_API_KEY is configured.',
   },
   inspect: {
     eyebrow: 'Step 1 · Capture',
@@ -230,7 +230,19 @@ const en = {
     sessionEmpty: 'No photos added yet. Start with the front bumper at pickup.',
     sessionContinue: 'Continue to Compare',
     localOnlyNotice:
-      'Uploads stay in this browser session. Nothing is uploaded while the app is in preview mode.',
+      'Uploaded photos are normalized to AVIF and hashed in memory via /api/convert-avif without persistent storage. Live model calls stay off until NEBIUS_API_KEY is set.',
+    analyzeTitle: 'Live zone check',
+    analyzeButton: 'Analyze active zone',
+    analyzeRunning: 'Analyzing pair...',
+    analyzeReady: 'Server key detected — sends normalized AVIF images for this zone to /api/analyze.',
+    analyzePreviewNote: 'NEBIUS_API_KEY is not set on this server. Running the check calls /api/analyze and surfaces its honest HTTP 503 status.',
+    analyzeNotConfigured: 'Live analysis unavailable (HTTP 503).',
+    analyzeFailed: 'Analysis request failed.',
+    analyzeEmpty: 'The model returned no findings for this photo pair.',
+    analyzeLatencyLabel: 'Latency',
+    analyzeCostLabel: 'Est. cost',
+    analyzeTokensLabel: 'Tokens',
+    analyzeModelLabel: 'Model',
   },
   compare: {
     eyebrow: 'Step 2 · Compare',

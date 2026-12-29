@@ -17,6 +17,8 @@ import { isNebiusConfigured } from '@/lib/nebius-client'
 import { activeProfile, getSampleCase } from '@/lib/profiles'
 import { buildSampleReport } from '@/lib/report'
 
+export const dynamic = 'force-dynamic'
+
 interface LocalePageProps {
   params: Promise<{ locale: string; slug?: string[] }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -65,7 +67,12 @@ export default async function LocalePage({
 
     case 'inspect':
       return (
-        <InspectView locale={locale} dictionary={dictionary} profile={profile} />
+        <InspectView
+          locale={locale}
+          dictionary={dictionary}
+          profile={profile}
+          liveModelAvailable={isNebiusConfigured()}
+        />
       )
 
     case 'compare': {

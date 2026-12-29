@@ -30,7 +30,7 @@ const pl = {
     skipToContent: 'Przejdź do treści',
     previewBadge: 'Tryb podglądu — przykładowe ustalenia',
     previewNotice:
-      'Tryb podglądu — przykładowe ustalenia. Żaden model wizyjny nie jest podłączony, a wgrane pliki nie opuszczają przeglądarki.',
+      'Tryb podglądu — przykładowe ustalenia. Wgrane zdjęcia są normalizowane do AVIF i hashowane przez /api/convert-avif; wnioskowanie na żywo wymaga NEBIUS_API_KEY.',
     previewMode: 'Podgląd',
     startInspection: 'Rozpocznij inspekcję',
     openInCompare: 'Otwórz w Porównaniu',
@@ -39,7 +39,7 @@ const pl = {
     pendingHash: 'sha256 — oczekuje na zapis',
     liveModelLabel: 'Nebius VL',
     liveModelOff: 'Niepodłączony — tryb podglądu',
-    liveModelOn: 'Klucz API wykryty — wywołania na żywo wyłączone w podglądzie',
+    liveModelOn: 'Klucz API wykryty — analiza strefy na żywo aktywna przez /api/analyze',
   },
   notFound: {
     eyebrow: 'Błąd 404',
@@ -180,11 +180,11 @@ const pl = {
     honestyTitle: 'Czym ten build nie jest',
     honestyPoints: [
       'Brak wnioskowania na żywo — ustalenia pochodzą z dołączonego zestawu przykładowego.',
-      'Brak przechowywania plików — podglądy zostają w karcie przeglądarki.',
+      'Brak trwałego zapisu plików — /api/convert-avif normalizuje bajty w pamięci i zwraca AVIF + SHA-256.',
       'Brak deklarowanych wyników benchmarku — stanowisko startuje puste do czasu realnych pomiarów.',
     ],
     honestyFootnote:
-      'To szkielet interfejsu w trybie podglądu. Miejsca na wywołanie Nemotron 3.5 Super VL i konwersję AVIF są zdefiniowane i opisane, ale nieaktywne.',
+      'Konwersja AVIF, hashowanie SHA-256 oraz deterministyczna baza różnicy pikseli działają realnie. Wywołania Nemotron 3.5 Super VL włączą się po ustawieniu NEBIUS_API_KEY.',
   },
   inspect: {
     eyebrow: 'Krok 1 · Zapis',
@@ -232,7 +232,19 @@ const pl = {
       'Nie dodano jeszcze zdjęć. Zacznij od zderzaka przedniego przy wydaniu.',
     sessionContinue: 'Przejdź do Porównania',
     localOnlyNotice:
-      'Pliki zostają w tej sesji przeglądarki. W trybie podglądu nic nie jest wysyłane.',
+      'Wgrane zdjęcia są normalizowane do AVIF i hashowane w pamięci przez /api/convert-avif bez trwałego zapisu. Wywołania modelu pozostają wyłączone do czasu ustawienia NEBIUS_API_KEY.',
+    analyzeTitle: 'Analiza strefy na żywo',
+    analyzeButton: 'Analizuj aktywną strefę',
+    analyzeRunning: 'Analizowanie pary...',
+    analyzeReady: 'Wykryto klucz serwera — wysyła znormalizowane obrazy AVIF dla tej strefy do /api/analyze.',
+    analyzePreviewNote: 'NEBIUS_API_KEY nie jest ustawiony na serwerze. Kliknięcie wywoła /api/analyze i uczciwie pokaże status HTTP 503.',
+    analyzeNotConfigured: 'Analiza na żywo niedostępna (HTTP 503).',
+    analyzeFailed: 'Żądanie analizy nie powiodło się.',
+    analyzeEmpty: 'Model nie zwrócił ustaleń dla tej pary zdjęć.',
+    analyzeLatencyLabel: 'Opóźnienie',
+    analyzeCostLabel: 'Szac. koszt',
+    analyzeTokensLabel: 'Tokeny',
+    analyzeModelLabel: 'Model',
   },
   compare: {
     eyebrow: 'Krok 2 · Porównanie',

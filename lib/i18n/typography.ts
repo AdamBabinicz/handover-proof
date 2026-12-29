@@ -40,6 +40,7 @@ const localeTypography: Partial<Record<Locale, LocaleTypographyConfig>> = {
       'bez',
       'nad',
       'pod',
+      'przy',
       'nie',
     ],
   },

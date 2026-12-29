@@ -9,10 +9,12 @@ export function InspectView({
   locale,
   dictionary,
   profile,
+  liveModelAvailable,
 }: {
   locale: Locale
   dictionary: LocaleDictionary
   profile: InspectionProfile
+  liveModelAvailable: boolean
 }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -28,6 +30,7 @@ export function InspectView({
         locale={locale}
         dictionary={dictionary}
         profile={profile}
+        liveModelAvailable={liveModelAvailable}
       />
     </div>
   )
