@@ -1,0 +1,121 @@
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+import sharp from 'sharp'
+
+function sha256(buf: Buffer): string {
+  return createHash('sha256').update(buf).digest('hex')
+}
+
+test('redirects / to /en and keeps EN/PL routes + theme toggle + zero inline styles', async ({ page }) => {
+  const routes = [
+    ['/en', '/pl'],
+    ['/en/inspect', '/pl/inspekcja'],
+    ['/en/compare', '/pl/porownanie'],
+    ['/en/report', '/pl/raport'],
+    ['/en/benchmark', '/pl/benchmark'],
+  ] as const
+
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/en\/?$/)
+
+  for (const [enPath, plPath] of routes) {
+    await page.goto(enPath)
+    await expect(page.locator('h1')).toBeVisible()
+    const inlineSamples = await page.locator('header [style], main [style], footer [style]').evaluateAll((els) =>
+      els
+        .filter((el) => {
+          if (el.closest('next-route-announcer')) return false
+          const style = (el.getAttribute('style') ?? '').replace(/\s+/g, '')
+          if (el.tagName === 'IMG' && (style === 'color:transparent' || style === 'color:transparent;')) return false
+          return true
+        })
+        .map((el) => `${el.tagName} class="${el.getAttribute('class') ?? ''}" style="${el.getAttribute('style') ?? ''}"`),
+    )
+    expect(inlineSamples, `inline styles found on ${enPath}`).toEqual([])
+
+    await page.getByRole('link', { name: 'Polski', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`${plPath}(?:\\?|$)`))
+    await expect(page.locator('h1')).toBeVisible()
+  }
+
+  const toggle = page.getByRole('button', { name: /ciemny motyw|jasny motyw/i })
+  const beforeTheme = await page.locator('html').evaluate((el) => `${el.className}|${el.getAttribute('data-theme') ?? ''}`)
+  await toggle.click()
+  const afterTheme = await page.locator('html').evaluate((el) => `${el.className}|${el.getAttribute('data-theme') ?? ''}`)
+  expect(afterTheme).not.toBe(beforeTheme)
+
+  const res404 = await page.goto('/pl/nie-ma-takiej-strony')
+  expect(res404?.status()).toBe(404)
+})
+
+test('uploads PNG pair on /en/inspect, normalizes to AVIF with SHA-256, and surfaces honest 503 on analyze', async ({ page }) => {
+  const pickupPng = await sharp({
+    create: { width: 120, height: 90, channels: 4, background: { r: 24, g: 52, b: 84, alpha: 1 } },
+  }).png().toBuffer()
+  const returnPng = await sharp({
+    create: { width: 120, height: 90, channels: 4, background: { r: 180, g: 40, b: 40, alpha: 1 } },
+  }).png().toBuffer()
+
+  await page.goto('/en/inspect')
+  const imageInputs = page.locator('input[type="file"][accept*="image/png"]')
+  await expect(imageInputs).toHaveCount(2)
+
+  const conv1 = page.waitForResponse((r) => r.url().includes('/api/convert-avif') && r.request().method() === 'POST')
+  await imageInputs.nth(0).setInputFiles({ name: 'pickup.png', mimeType: 'image/png', buffer: pickupPng })
+  const res1 = await conv1
+  expect(res1.status()).toBe(200)
+  const sha1 = res1.headers()['x-sha256']
+  expect(sha1).toMatch(/^[0-9a-f]{64}$/)
+
+  const conv2 = page.waitForResponse((r) => r.url().includes('/api/convert-avif') && r.request().method() === 'POST')
+  await imageInputs.nth(1).setInputFiles({ name: 'return.png', mimeType: 'image/png', buffer: returnPng })
+  const res2 = await conv2
+  expect(res2.status()).toBe(200)
+  const sha2 = res2.headers()['x-sha256']
+  expect(sha2).toMatch(/^[0-9a-f]{64}$/)
+
+  await expect(page.getByText('Converted to AVIF')).toHaveCount(2)
+  await expect(page.getByText(sha1!.slice(0, 12))).toBeVisible()
+
+  const analyzeResPromise = page.waitForResponse((r) => r.url().includes('/api/analyze') && r.request().method() === 'POST')
+  await page.getByRole('button', { name: 'Analyze active zone' }).click()
+  const analyzeRes = await analyzeResPromise
+  expect(analyzeRes.status()).toBe(503)
+  await expect(page.getByText('Live analysis unavailable (HTTP 503).')).toBeVisible()
+})
+
+test('report exposes verified disk SHA-256 digests and benchmark shows measured naive baseline', async ({ page }) => {
+  const beforeSha = sha256(await readFile('public/samples/bumper-before.avif'))
+  const afterSha = sha256(await readFile('public/samples/bumper-after.avif'))
+
+  await page.goto('/en/report?case=front-bumper-scratch')
+  const reportText = await page.locator('main').innerText()
+  expect(reportText).toContain(beforeSha)
+  expect(reportText).toContain(afterSha)
+
+  await page.goto('/en/benchmark')
+  const benchText = await page.locator('main').innerText()
+  expect(benchText).toContain('87.63%')
+  expect(benchText.toLowerCase()).toContain('awaiting')
+})
+
+test('API routes enforce honest status and reject invalid uploads', async ({ request }) => {
+  const statusRes = await request.get('/api/status')
+  expect(statusRes.status()).toBe(200)
+  const statusJson = await statusRes.json()
+  expect(statusJson.nebiusConfigured).toBe(false)
+  expect(statusJson).not.toHaveProperty('apiKey')
+
+  const analyzeRes = await request.post('/api/analyze', { data: {} })
+  expect(analyzeRes.status()).toBe(503)
+  const analyzeJson = await analyzeRes.json()
+  expect(analyzeJson.error).toBe('nebius-not-configured')
+
+  const spoofRes = await request.post('/api/convert-avif', {
+    multipart: {
+      file: { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not-an-image') },
+    },
+  })
+  expect([400, 415]).toContain(spoofRes.status())
+})
