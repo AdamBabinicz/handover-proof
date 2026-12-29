@@ -5,9 +5,11 @@ import { applyLocaleTypography } from '../lib/i18n/typography.ts'
 const NBSP = '\u00A0'
 
 test('binds Polish single- and short-word orphans with NBSP', () => {
-  const input = 'Nieobecne na zdj\u0119ciu z wydania, ale nie narusza lakieru i jest w normie.'
+  const input = 'Przy zwrocie i przy wydaniu nieobecne na zdj\u0119ciu z wydania, ale nie narusza lakieru i jest w normie.'
   const output = applyLocaleTypography(input, 'pl')
 
+  assert.ok(output.includes(`Przy${NBSP}zwrocie`), output)
+  assert.ok(output.includes(`przy${NBSP}wydaniu`), output)
   assert.ok(output.includes(`na${NBSP}zdj\u0119ciu`), output)
   assert.ok(output.includes(`z${NBSP}wydania`), output)
   assert.ok(output.includes(`nie${NBSP}narusza`), output)
