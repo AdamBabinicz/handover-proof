@@ -16,6 +16,7 @@ import { resolveRoute, routePath } from '@/lib/i18n/routes'
 import { isNebiusConfigured } from '@/lib/nebius-client'
 import { activeProfile, getSampleCase } from '@/lib/profiles'
 import { buildSampleReport } from '@/lib/report'
+import { OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH } from '@/lib/site-url'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,18 +32,46 @@ export async function generateMetadata({
   if (!isLocale(rawLocale)) return {}
   const route = resolveRoute(rawLocale, slug)
   if (!route) return {}
-  const dictionary = localeRegistry[rawLocale].dictionary
+  const entry = localeRegistry[rawLocale]
+  const dictionary = entry.dictionary
+  const canonicalPath = routePath(rawLocale, route)
   const languages = Object.fromEntries(
     locales.map((locale) => [locale, routePath(locale, route)]),
   )
+  const fullTitle =
+    route === 'home'
+      ? `${dictionary.brand.name} — ${dictionary.brand.tagline}`
+      : `${dictionary.nav[route]} · ${dictionary.brand.name}`
 
   return {
     title:
       route === 'home'
-        ? { absolute: `${dictionary.brand.name} — ${dictionary.brand.tagline}` }
+        ? { absolute: fullTitle }
         : dictionary.nav[route],
     description: dictionary.meta.description,
-    alternates: { languages },
+    alternates: { canonical: canonicalPath, languages },
+    openGraph: {
+      type: 'website',
+      siteName: dictionary.brand.name,
+      locale: entry.dateLocale.replace('-', '_'),
+      title: fullTitle,
+      description: dictionary.meta.description,
+      url: canonicalPath,
+      images: [
+        {
+          url: OG_IMAGE_PATH,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          alt: fullTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description: dictionary.meta.description,
+      images: [OG_IMAGE_PATH],
+    },
   }
 }
 

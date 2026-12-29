@@ -119,3 +119,19 @@ test('API routes enforce honest status and reject invalid uploads', async ({ req
   })
   expect([400, 415]).toContain(spoofRes.status())
 })
+
+test('serves all 6 Open Graph tags and valid og-image.png on EN and PL pages', async ({ page, request }) => {
+  const ogImg = await request.get('/og-image.png')
+  expect(ogImg.status()).toBe(200)
+  expect(ogImg.headers()['content-type']).toContain('image/png')
+
+  for (const url of ['/en', '/pl']) {
+    await page.goto(url)
+    for (const prop of ['og:title', 'og:description', 'og:image', 'og:url', 'og:type', 'og:site_name']) {
+      const val = await page.locator(`meta[property="${prop}"]`).getAttribute('content')
+      expect(val && val.trim().length > 0, `missing ${prop} on ${url}`).toBe(true)
+    }
+    const ogImage = await page.locator('meta[property="og:image"]').getAttribute('content')
+    expect(ogImage).toMatch(/\/og-image\.png$/)
+  }
+})

@@ -17,6 +17,7 @@ import {
   localeRegistry,
   type Locale,
 } from '@/lib/i18n/registry'
+import { getMetadataBase, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH } from '@/lib/site-url'
 import { THEME_COOKIE, themeClassFromCookie } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import '../globals.css'
@@ -54,14 +55,39 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params
   if (!isLocale(rawLocale)) return {}
-  const dictionary = localeRegistry[rawLocale].dictionary
+  const entry = localeRegistry[rawLocale]
+  const dictionary = entry.dictionary
+  const fullTitle = `${dictionary.brand.name} — ${dictionary.brand.tagline}`
   return {
+    metadataBase: getMetadataBase(),
     applicationName: dictionary.brand.name,
     title: {
-      default: `${dictionary.brand.name} — ${dictionary.brand.tagline}`,
+      default: fullTitle,
       template: `%s · ${dictionary.brand.name}`,
     },
     description: dictionary.meta.description,
+    openGraph: {
+      type: 'website',
+      siteName: dictionary.brand.name,
+      locale: entry.dateLocale.replace('-', '_'),
+      title: fullTitle,
+      description: dictionary.meta.description,
+      url: `/${rawLocale}`,
+      images: [
+        {
+          url: OG_IMAGE_PATH,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          alt: fullTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description: dictionary.meta.description,
+      images: [OG_IMAGE_PATH],
+    },
   }
 }
 
