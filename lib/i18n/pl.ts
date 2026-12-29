@@ -1,0 +1,350 @@
+import type { LocaleDictionary } from './types'
+
+const pl = {
+  meta: {
+    title: 'HandoverProof — neutralne dowody odbioru i zwrotu auta',
+    description:
+      'Udokumentuj stan auta przy wydaniu i zwrocie. Oddziel prawdziwe nowe uszkodzenia od cieni, odbić i wcześniejszego zużycia, a potem wyeksportuj raport dowodowy gotowy do sporu.',
+  },
+  brand: {
+    name: 'HandoverProof',
+    tagline: 'Neutralne dowody odbioru i zwrotu auta w wypożyczalni',
+  },
+  nav: {
+    label: 'Nawigacja główna',
+    home: 'Przegląd',
+    inspect: 'Inspekcja',
+    compare: 'Porównanie',
+    report: 'Raport',
+    benchmark: 'Benchmark',
+  },
+  theme: {
+    switchLabel: 'Motyw kolorystyczny',
+    toDark: 'Przełącz na ciemny motyw',
+    toLight: 'Przełącz na jasny motyw',
+  },
+  language: {
+    switchLabel: 'Język',
+  },
+  common: {
+    skipToContent: 'Przejdź do treści',
+    previewBadge: 'Tryb podglądu — przykładowe ustalenia',
+    previewNotice:
+      'Tryb podglądu — przykładowe ustalenia. Żaden model wizyjny nie jest podłączony, a wgrane pliki nie opuszczają przeglądarki.',
+    previewMode: 'Podgląd',
+    startInspection: 'Rozpocznij inspekcję',
+    openInCompare: 'Otwórz w Porównaniu',
+    sampleCase: 'Przykładowa sprawa',
+    pendingValue: 'oczekuje na zapis',
+    pendingHash: 'sha256 — oczekuje na zapis',
+    liveModelLabel: 'Nebius VL',
+    liveModelOff: 'Niepodłączony — tryb podglądu',
+    liveModelOn: 'Klucz API wykryty — wywołania na żywo wyłączone w podglądzie',
+  },
+  notFound: {
+    eyebrow: 'Błąd 404',
+    title: 'Ten adres nie jest częścią protokołu',
+    body:
+      'Ścieżka nie pasuje do żadnego kroku w tym języku. Wróć do przeglądu i wybierz widok z nawigacji.',
+    cta: 'Wróć do przeglądu',
+  },
+  status: {
+    'new-damage': {
+      label: 'Nowe uszkodzenie',
+      short: 'Nowe',
+      description: 'Widoczne przy zwrocie, nieobecne przy wydaniu',
+    },
+    'pre-existing-wear': {
+      label: 'Wcześniejsze zużycie',
+      short: 'Zużycie',
+      description: 'Istniało już w chwili wydania auta',
+    },
+    'filtered-noise': {
+      label: 'Odfiltrowany szum',
+      short: 'Szum',
+      description: 'Światło, cień, odbicie lub brud — nie uszkodzenie',
+    },
+  },
+  sides: {
+    pickup: {
+      label: 'Wydanie',
+      short: 'Przed',
+      hint: 'Sfotografuj auto, zanim odjedziesz',
+    },
+    return: {
+      label: 'Zwrot',
+      short: 'Po',
+      hint: 'Sfotografuj te same ujęcia przed oddaniem kluczyków',
+    },
+  },
+  zones: {
+    front: 'Zderzak przedni i atrapa',
+    rear: 'Zderzak tylny i klapa',
+    left: 'Lewy bok nadwozia',
+    right: 'Prawy bok nadwozia',
+    wheels: 'Felgi i opony',
+    windshield: 'Szyba czołowa i dach',
+  },
+  findings: {
+    'bumper-scratch': {
+      title: 'Świeże starcie zderzaka przedniego',
+      note:
+        'Głębokie białe przetarcie z lekkim wgnieceniem, lewy dolny fragment zderzaka. Nieobecne na zdjęciu z wydania.',
+    },
+    'bumper-grille-dirt': {
+      title: 'Brud w atrapie i na ramce tablicy',
+      note:
+        'Osadzony brud drogowy między listwami atrapy. Mocno kontrastuje w różnicy pikseli, ale nie narusza lakieru.',
+    },
+    'door-shadow': {
+      title: 'Cętkowany cień drzewa',
+      note:
+        'Miękki ruchomy cień na górnej części drzwi. Zmiana oświetlenia — linia poszycia pozostaje bez zmian.',
+    },
+    'door-stone-chip': {
+      title: 'Stary odprysk od kamienia',
+      note:
+        'Drobny odprysk nisko na drzwiach, identyczny na zdjęciu z wydania. Wcześniejsze zużycie.',
+    },
+    'wheel-curb-rash': {
+      title: 'Otarcia felgi od krawężnika',
+      note:
+        'Zadrapania na dolnym prawym rancie felgi, widoczne już przy wydaniu. Wcześniejsze zużycie.',
+    },
+    'wheel-tyre-dust': {
+      title: 'Kurz na boku opony',
+      note:
+        'Suchy kurz na boku opony — zmiana jasności, którą różnica pikseli odczytuje jako zmianę.',
+    },
+  },
+  cases: {
+    'front-bumper-scratch': {
+      title: 'Starcie zderzaka przedniego',
+      summary:
+        'Przy zwrocie pojawia się świeże przetarcie na lewym dolnym fragmencie zderzaka; różnica pikseli zgłasza też nieszkodliwy brud w atrapie.',
+      outcome: '1 nowe uszkodzenie · 1 odfiltrowany szum',
+      alt:
+        'Srebrny zderzak przedni sedana ze świeżym białym starciem w lewym dolnym narożniku',
+    },
+    'door-panel-shadow-noise': {
+      title: 'Cień na panelu drzwi',
+      summary:
+        'Cień drzewa przesuwa się po białych drzwiach. Jedynym realnym śladem jest stary odprysk obecny przy wydaniu.',
+      outcome: '1 wcześniejsze zużycie · 1 odfiltrowany szum',
+      alt: 'Biały panel drzwi auta przecięty miękkim cieniem drzewa',
+    },
+    'alloy-wheel-curb-mark': {
+      title: 'Otarcie felgi od krawężnika',
+      summary:
+        'Otarcia na rancie felgi były już przy wydaniu, więc najemca nie powinien za nie płacić.',
+      outcome: '1 wcześniejsze zużycie · 1 odfiltrowany szum',
+      alt: 'Srebrna felga aluminiowa z otarciami na dolnym prawym rancie',
+    },
+  },
+  home: {
+    eyebrow: 'Dwustronny protokół odbioru i zwrotu',
+    headline: 'Protokół zwrotu auta, któremu ufają obie strony.',
+    lead:
+      'Sfotografuj auto przy wydaniu, a potem przy zwrocie, i otrzymaj neutralne porównanie, które oddziela prawdziwe nowe uszkodzenia od cieni, odbić i zużycia obecnego już wcześniej. Dla najemców chroniących kaucję — i dla małych wypożyczalni, które wolą rozliczyć się uczciwie niż się spierać.',
+    ctaPrimary: 'Rozpocznij inspekcję',
+    ctaSecondary: 'Zobacz przykładowe porównanie',
+    heroFigureCaption: 'Przykładowa sprawa · Starcie zderzaka przedniego',
+    heroFigureNote: 'Tryb podglądu — przykładowe ustalenia',
+    protocolTitle: 'Jak działa protokół odbioru i zwrotu',
+    protocolLead:
+      'Obie strony fotografują te same strefy w tej samej kolejności. Nic nie jest klasyfikowane, dopóki nie wpłyną zdjęcia ze zwrotu.',
+    steps: [
+      {
+        code: '01',
+        title: 'Protokół wydania',
+        body:
+          'Sześć stref, po jednym zdjęciu na strefę, zanim przekażesz kluczyki. Format, wymiary i skrót SHA-256 są zapisywane przy każdym ujęciu.',
+      },
+      {
+        code: '02',
+        title: 'Protokół zwrotu',
+        body:
+          'Te same sześć stref w tej samej kolejności przy zwrocie auta — plus opcjonalne krótkie wideo z obchodu.',
+      },
+      {
+        code: '03',
+        title: 'Raport dowodowy',
+        body:
+          'Ustalenia są grupowane na nowe uszkodzenia, wcześniejsze zużycie i odfiltrowany szum, hashowane i eksportowane jako neutralny dokument, który każda strona może zweryfikować.',
+      },
+    ],
+    samplesTitle: 'Przykładowe sprawy',
+    samplesLead:
+      'Trzy przykładowe protokoły pokazujące, jak porównanie klasyfikuje zmiany.',
+    samplesNote: 'Dane ilustracyjne — to nie są zarejestrowane pojazdy klientów.',
+    honestyTitle: 'Czym ten build nie jest',
+    honestyPoints: [
+      'Brak wnioskowania na żywo — ustalenia pochodzą z dołączonego zestawu przykładowego.',
+      'Brak przechowywania plików — podglądy zostają w karcie przeglądarki.',
+      'Brak deklarowanych wyników benchmarku — stanowisko startuje puste do czasu realnych pomiarów.',
+    ],
+    honestyFootnote:
+      'To szkielet interfejsu w trybie podglądu. Miejsca na wywołanie Nemotron 3.5 Super VL i konwersję AVIF są zdefiniowane i opisane, ale nieaktywne.',
+  },
+  inspect: {
+    eyebrow: 'Krok 1 · Zapis',
+    title: 'Zbuduj dwustronny zapis zdjęciowy',
+    lead:
+      'Wybierz strefę, a potem dodaj zdjęcie z wydania i zdjęcie ze zwrotu. Przeciągnij plik lub stuknij, aby wybrać — akceptujemy JPG, PNG, WebP, HEIC i AVIF.',
+    zoneSelectorLabel: 'Strefa pojazdu',
+    zoneStatusComplete: 'Oba zdjęcia dodane',
+    zoneStatusPartial: 'Dodano jedno zdjęcie',
+    zoneStatusEmpty: 'Brak zdjęć',
+    dropPrompt: 'Przeciągnij zdjęcie tutaj lub stuknij, aby wybrać',
+    dropReplace: 'Zamień zdjęcie',
+    dropActive: 'Upuść plik, aby dodać',
+    acceptedHint: 'JPG · PNG · WebP · HEIC · AVIF — jedno zdjęcie na stronę, dla każdej strefy',
+    removeAsset: 'Usuń',
+    unsupportedFile:
+      'Ten typ pliku nie jest obsługiwany. Wybierz obraz JPG, PNG, WebP, HEIC lub AVIF.',
+    metadataTitle: 'Metadane zapisu',
+    metaFile: 'Plik',
+    metaFormat: 'Format oryginału',
+    metaDimensions: 'Wymiary',
+    metaSize: 'Rozmiar',
+    metaTarget: 'Format docelowy',
+    metaConversion: 'Konwersja do AVIF',
+    metaEmpty: 'Brak zdjęcia',
+    dimensionsUnknown: 'Niedostępne w przeglądarce',
+    conversionLocal: 'Podgląd lokalny — konwersja oczekuje',
+    conversionAlready: 'Już w formacie AVIF',
+    conversionPending: 'Kolejka do /api/convert-avif — punkt końcowy nieaktywny',
+    videoTitle: 'Wideo z obchodu (opcjonalnie)',
+    videoLead:
+      'Krótki, powolny obchód auta pomaga, gdy zdjęcie jest niejednoznaczne. Klip zostaje lokalnie w trybie podglądu.',
+    videoPrompt: 'Przeciągnij krótkie wideo lub stuknij, aby wybrać',
+    videoAccepted: 'MP4 · MOV · WebM',
+    videoUnsupported:
+      'Ten plik nie jest obsługiwanym wideo. Wybierz klip MP4, MOV lub WebM.',
+    videoRemove: 'Usuń wideo',
+    sessionTitle: 'Podsumowanie sesji',
+    sessionCount: 'Wypełnione sloty zdjęć: {captured} z {total}',
+    sessionEmpty:
+      'Nie dodano jeszcze zdjęć. Zacznij od zderzaka przedniego przy wydaniu.',
+    sessionContinue: 'Przejdź do Porównania',
+    localOnlyNotice:
+      'Pliki zostają w tej sesji przeglądarki. W trybie podglądu nic nie jest wysyłane.',
+  },
+  compare: {
+    eyebrow: 'Krok 2 · Porównanie',
+    title: 'Przed i po, zapisane w protokole',
+    lead:
+      'Przeciągnij linię podziału, aby zestawić wydanie ze zwrotem. Wybierz dowolny prostokąt, aby poznać stojące za nim ustalenie.',
+    caseSelectorLabel: 'Przykładowa sprawa',
+    modeLabel: 'Tryb widoku',
+    modeSlider: 'Suwak nałożenia',
+    modeSideBySide: 'Obok siebie',
+    sliderLabel: 'Pozycja podziału wydanie / zwrot',
+    sliderHelp:
+      'Przeciągnij linię na zdjęciu lub użyj tego suwaka. Strzałki precyzyjnie regulują pozycję.',
+    stageLabel: 'Porównanie zdjęć z wydania i zwrotu: {title}',
+    findingBoxLabel: 'Ustalenie {code}: {title}',
+    beforeBadge: 'Wydanie · przed',
+    afterBadge: 'Zwrot · po',
+    findingsTitle: 'Ustalenia',
+    findingsCount: 'Liczba ustaleń w tej sprawie: {count}',
+    groupEmpty: 'W tej grupie brak ustaleń dla tej sprawy.',
+    findingZone: 'Strefa',
+    findingBox: 'Ramka nakładki',
+    legendLabel: 'Legenda nakładki',
+    disclaimerTitle: 'Na co patrzysz',
+    disclaimerBody:
+      'Tryb podglądu — przykładowe ustalenia z dołączonej sprawy nałożone na ilustracyjne zdjęcia. W wersji produkcyjnej wywołalibyśmy Nemotron 3.5 Super VL przez Nebius Token Factory; tutaj nie jest podłączony.',
+    liveStatusTitle: 'Status modelu na żywo',
+    liveStatusOff: 'Niepodłączony — tryb podglądu',
+    liveStatusOn: 'Klucz API wykryty — wywołania na żywo są wyłączone w podglądzie',
+    nextStep: 'Zamień to w raport',
+    backToInspection: 'Wróć do inspekcji',
+  },
+  report: {
+    eyebrow: 'Krok 3 · Raport',
+    title: 'Neutralny raport dowodowy',
+    lead:
+      'Neutralne sformułowania, oba zapisy obok siebie, ustalenia pogrupowane i zahashowane. Wyeksportuj dane strukturalne lub wydrukuj PDF.',
+    caseSelectorLabel: 'Przykładowa sprawa',
+    backToCompare: 'Wróć do Porównania',
+    printButton: 'Drukuj / zapisz jako PDF',
+    exportButton: 'Pobierz JSON',
+    exportNotice:
+      'Eksport JSON używa schematu handoverproof.report/v0-preview. Plik jest generowany w Twojej przeglądarce.',
+    documentTitle: 'Raport dowodowy odbioru i zwrotu auta',
+    documentSubtitle: 'Stan przy wydaniu i zwrocie · neutralny zapis',
+    previewStamp: 'PODGLĄD — DANE PRZYKŁADOWE',
+    reportIdLabel: 'Identyfikator raportu',
+    generatedLabel: 'Wygenerowano',
+    generatedPending: 'Oczekuje na zapis',
+    recordTitle: '{side} — zapis',
+    recordReference: 'Odniesienie',
+    recordCaptured: 'Zapisano',
+    recordZones: 'Pokryte strefy',
+    recordMedia: 'Elementy multimedialne',
+    recordFormat: 'Format znormalizowany',
+    recordHashes: 'Skróty SHA-256',
+    hashPending: 'oczekuje na zapis',
+    hashesHint:
+      'Skróty są liczone w chwili zapisu w trybie produkcyjnym. W podglądzie wiersze pokazują placeholdery.',
+    summaryTitle: 'Podsumowanie ustaleń',
+    findingsTitle: 'Ustalenia',
+    columnClass: 'Klasyfikacja',
+    columnFinding: 'Ustalenie',
+    columnZone: 'Strefa',
+    columnBox: 'Ramka nakładki',
+    attestationTitle: 'Oświadczenie',
+    attestationBody:
+      'Obie strony zapisały te same strefy według tego samego protokołu. Ustalenia oznaczone jako wcześniejsze zużycie lub odfiltrowany szum są wyłączone z roszczeń. Raport dokumentuje obserwacje; nie rozstrzyga o odpowiedzialności.',
+    signaturePickup: 'Podpis przy wydaniu',
+    signatureReturn: 'Podpis przy zwrocie',
+    signatureLine: 'Podpis i data',
+    documentFooter:
+      'Wygenerowano w HandoverProof w trybie podglądu. Dane przykładowe — to nie jest rzeczywisty protokół inspekcji.',
+  },
+  benchmark: {
+    eyebrow: 'Stanowisko ewaluacyjne',
+    title: 'Czy model wygrywa z różnicą pikseli?',
+    lead:
+      'Benchmark porównuje naiwną różnicę pikseli z Nemotron 3.5 Super VL na parach zdjęć z wydania i zwrotu. Tabela pozostaje pusta, dopóki nie zostaną zapisane realne pomiary — nie wpisujemy ilustracyjnych liczb.',
+    columns: {
+      metric: 'Metryka',
+      naive: 'Naiwna różnica pikseli',
+      model: 'Nemotron 3.5 Super VL',
+    },
+    rows: {
+      falsePositives: {
+        label: 'Fałszywe alarmy na 100 zdjęć',
+        hint: 'Cienie, odbicia i brud zgłaszane jako uszkodzenie',
+      },
+      latency: {
+        label: 'Opóźnienie na parę zdjęć',
+        hint: 'Mediana czasu od wejścia do wyniku',
+      },
+      cost: {
+        label: 'Szacowany koszt Token Factory',
+        hint: 'Na 100 par zdjęć, ze zmierzonego zużycia tokenów',
+      },
+    },
+    awaiting: 'oczekuje na przebieg',
+    emptyTitle: 'Brak zmierzonych przebiegów',
+    emptyBody:
+      'Stanowisko ma zero zapisanych przebiegów. Zastępcze liczby wyglądałyby jak wyniki, więc komórki pozostają puste do czasu zapisania pomiaru.',
+    harnessTitle: 'Jak zostanie zapisany przebieg',
+    harnessSteps: [
+      'Pary zdjęć z wydania i zwrotu z ręcznie oznaczonym wzorcem dla uszkodzeń, zużycia i szumu.',
+      'Dwa przebiegi na tych samych danych: naiwna różnica pikseli oraz Nemotron 3.5 Super VL przez Token Factory.',
+      'Zapisywane dla każdego przebiegu: fałszywe alarmy na 100 zdjęć, mediana opóźnienia pary i szacowany koszt ze zmierzonego zużycia tokenów.',
+      'Wyniki trafiają do tabeli bez zmian — także te, w których model przegrywa.',
+    ],
+    statusTitle: 'Status stanowiska',
+    statusModelLabel: 'Model wizyjny',
+    statusModelValue: 'NVIDIA Nemotron 3.5 Super VL',
+    statusEndpointLabel: 'Punkt końcowy Token Factory',
+    statusRunsLabel: 'Zapisane przebiegi',
+    statusRunsValue: '0',
+  },
+} satisfies LocaleDictionary
+
+export default pl

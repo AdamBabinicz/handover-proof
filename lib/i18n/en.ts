@@ -1,0 +1,348 @@
+import type { LocaleDictionary } from './types'
+
+const en = {
+  meta: {
+    title: 'HandoverProof — neutral car handover evidence',
+    description:
+      'Record the car at pickup and again at return. Separate real new damage from shadows, reflections and pre-existing wear, then export a dispute-ready evidence report.',
+  },
+  brand: {
+    name: 'HandoverProof',
+    tagline: 'Neutral handover evidence for car rentals',
+  },
+  nav: {
+    label: 'Primary',
+    home: 'Overview',
+    inspect: 'Inspect',
+    compare: 'Compare',
+    report: 'Report',
+    benchmark: 'Benchmark',
+  },
+  theme: {
+    switchLabel: 'Color theme',
+    toDark: 'Switch to dark theme',
+    toLight: 'Switch to light theme',
+  },
+  language: {
+    switchLabel: 'Language',
+  },
+  common: {
+    skipToContent: 'Skip to content',
+    previewBadge: 'Preview mode — sample findings',
+    previewNotice:
+      'Preview mode — sample findings. No live vision model is connected, and nothing you upload leaves this browser.',
+    previewMode: 'Preview',
+    startInspection: 'Start an inspection',
+    openInCompare: 'Open in Compare',
+    sampleCase: 'Sample case',
+    pendingValue: 'pending capture',
+    pendingHash: 'sha256 — pending capture',
+    liveModelLabel: 'Nebius VL',
+    liveModelOff: 'Not connected — preview mode',
+    liveModelOn: 'API key detected — live calls are not enabled in preview',
+  },
+  notFound: {
+    eyebrow: 'Error 404',
+    title: 'This address is not part of the protocol',
+    body:
+      'The path does not match any step in this language. Return to the overview and pick a view from the navigation.',
+    cta: 'Back to overview',
+  },
+  status: {
+    'new-damage': {
+      label: 'New damage',
+      short: 'New',
+      description: 'Present at return, absent at pickup',
+    },
+    'pre-existing-wear': {
+      label: 'Pre-existing wear',
+      short: 'Wear',
+      description: 'Already present when the car was picked up',
+    },
+    'filtered-noise': {
+      label: 'Filtered noise',
+      short: 'Noise',
+      description: 'Lighting, shadow, reflection or dirt — not damage',
+    },
+  },
+  sides: {
+    pickup: {
+      label: 'Pickup',
+      short: 'Before',
+      hint: 'Photograph the car before you drive it away',
+    },
+    return: {
+      label: 'Return',
+      short: 'After',
+      hint: 'Photograph the same angles before handing the keys back',
+    },
+  },
+  zones: {
+    front: 'Front bumper & grille',
+    rear: 'Rear bumper & tailgate',
+    left: 'Left side panels',
+    right: 'Right side panels',
+    wheels: 'Wheels & tyres',
+    windshield: 'Windshield & roof',
+  },
+  findings: {
+    'bumper-scratch': {
+      title: 'Fresh scrape on front bumper',
+      note:
+        'Deep white scuff with a slight dent on the lower-left of the bumper. Absent in the pickup photo.',
+    },
+    'bumper-grille-dirt': {
+      title: 'Grille & plate-holder dirt',
+      note:
+        'Settled road dirt inside the grille slats. High contrast in a pixel diff, but no paint damage.',
+    },
+    'door-shadow': {
+      title: 'Dappled tree shadow',
+      note:
+        'Soft moving shadow across the upper door. Lighting only — the panel contour is unchanged.',
+    },
+    'door-stone-chip': {
+      title: 'Old stone chip',
+      note:
+        'Small chip low on the door, identical in the pickup photo. Pre-existing wear.',
+    },
+    'wheel-curb-rash': {
+      title: 'Curb rash on alloy rim',
+      note:
+        'Scraped gouges along the lower-right rim lip, already visible at pickup. Pre-existing wear.',
+    },
+    'wheel-tyre-dust': {
+      title: 'Tyre sidewall dust',
+      note:
+        'Dry dust on the sidewall — a brightness shift a pixel diff reads as change.',
+    },
+  },
+  cases: {
+    'front-bumper-scratch': {
+      title: 'Front Bumper Scratch',
+      summary:
+        'A fresh scrape appears on the lower-left bumper at return; the pixel diff also flags harmless dirt in the grille.',
+      outcome: '1 new damage · 1 noise filtered',
+      alt: 'Silver sedan front bumper with a fresh white scrape on the lower-left corner',
+    },
+    'door-panel-shadow-noise': {
+      title: 'Door Panel Shadow Noise',
+      summary:
+        'Tree shadow moves across a white door panel. The only real mark is an old chip that was present at pickup.',
+      outcome: '1 wear · 1 noise filtered',
+      alt: 'White car door panel crossed by a soft tree shadow',
+    },
+    'alloy-wheel-curb-mark': {
+      title: 'Alloy Wheel Curb Mark',
+      summary:
+        'Curb rash on the rim lip was already there at pickup, so the renter should not be charged for it.',
+      outcome: '1 wear · 1 noise filtered',
+      alt: 'Silver alloy wheel with scraped curb rash on the lower-right rim lip',
+    },
+  },
+  home: {
+    eyebrow: 'Two-sided handover record',
+    headline: 'A car handover both sides can trust.',
+    lead:
+      'Photograph the car at pickup, again at return, and get a neutral comparison that separates real new damage from shadows, reflections and wear that was already there. Built for renters protecting a deposit — and for small agencies that would rather settle fairly than argue.',
+    ctaPrimary: 'Start an inspection',
+    ctaSecondary: 'See a sample comparison',
+    heroFigureCaption: 'Sample case · Front Bumper Scratch',
+    heroFigureNote: 'Preview mode — sample findings',
+    protocolTitle: 'How the handover record works',
+    protocolLead:
+      'Both sides capture the same zones in the same order. Nothing is classified until the return photos are in.',
+    steps: [
+      {
+        code: '01',
+        title: 'Pickup record',
+        body:
+          'Six zones, one photo each, before the keys change hands. Format, dimensions and a SHA-256 digest are logged with every shot.',
+      },
+      {
+        code: '02',
+        title: 'Return record',
+        body:
+          'The same six zones in the same order when the car comes back — plus an optional walkaround video.',
+      },
+      {
+        code: '03',
+        title: 'Evidence report',
+        body:
+          'Findings are grouped into new damage, pre-existing wear and filtered noise, hashed, and exported as a neutral document either side can check.',
+      },
+    ],
+    samplesTitle: 'Sample cases',
+    samplesLead:
+      'Three illustrative handovers that show how the comparison classifies what changed. Every case opens straight into the Compare view.',
+    samplesNote: 'Illustrative preview data — not recorded customer vehicles.',
+    honestyTitle: 'What this build is not',
+    honestyPoints: [
+      'No live inference — findings come from a bundled sample set.',
+      'No stored uploads — previews stay in your browser tab.',
+      'No benchmark claims — the harness starts empty until real runs are recorded.',
+    ],
+    honestyFootnote:
+      'This is a UI skeleton in preview mode. The seams for a Nemotron 3.5 Super VL call and AVIF conversion are defined and labelled, but not active.',
+  },
+  inspect: {
+    eyebrow: 'Step 1 · Capture',
+    title: 'Build the two-sided photo record',
+    lead:
+      'Pick a zone, then add the pickup photo and the return photo for it. Drop a file or tap to browse — JPG, PNG, WebP, HEIC and AVIF are all accepted.',
+    zoneSelectorLabel: 'Vehicle zone',
+    zoneStatusComplete: 'Both photos added',
+    zoneStatusPartial: 'One photo added',
+    zoneStatusEmpty: 'No photos yet',
+    dropPrompt: 'Drop a photo here, or tap to browse',
+    dropReplace: 'Replace photo',
+    dropActive: 'Release to add the file',
+    acceptedHint: 'JPG · PNG · WebP · HEIC · AVIF — one photo per side, per zone',
+    removeAsset: 'Remove',
+    unsupportedFile:
+      'That file type is not supported. Choose a JPG, PNG, WebP, HEIC or AVIF image.',
+    metadataTitle: 'Capture metadata',
+    metaFile: 'File',
+    metaFormat: 'Original format',
+    metaDimensions: 'Dimensions',
+    metaSize: 'Size',
+    metaTarget: 'Target format',
+    metaConversion: 'AVIF conversion',
+    metaEmpty: 'No photo yet',
+    dimensionsUnknown: 'Unavailable in browser',
+    conversionLocal: 'Local preview — conversion pending',
+    conversionAlready: 'Already AVIF',
+    conversionPending: 'Queued for /api/convert-avif — endpoint not active',
+    videoTitle: 'Walkaround video (optional)',
+    videoLead:
+      'A short slow pan around the car helps when a photo is ambiguous. The clip stays local in preview mode.',
+    videoPrompt: 'Drop a short video, or tap to browse',
+    videoAccepted: 'MP4 · MOV · WebM',
+    videoUnsupported:
+      'That file is not a supported video. Choose an MP4, MOV or WebM clip.',
+    videoRemove: 'Remove video',
+    sessionTitle: 'Session summary',
+    sessionCount: 'Photo slots filled: {captured} of {total}',
+    sessionEmpty: 'No photos added yet. Start with the front bumper at pickup.',
+    sessionContinue: 'Continue to Compare',
+    localOnlyNotice:
+      'Uploads stay in this browser session. Nothing is uploaded while the app is in preview mode.',
+  },
+  compare: {
+    eyebrow: 'Step 2 · Compare',
+    title: 'Before and after, on the record',
+    lead:
+      'Drag the divider to line up pickup and return. Select any box to read the finding behind it.',
+    caseSelectorLabel: 'Sample case',
+    modeLabel: 'View mode',
+    modeSlider: 'Wipe slider',
+    modeSideBySide: 'Side by side',
+    sliderLabel: 'Pickup vs return wipe position',
+    sliderHelp:
+      'Drag the divider on the image, or use this slider. Arrow keys fine-tune the position.',
+    stageLabel: 'Before and after comparison for sample case: {title}',
+    findingBoxLabel: 'Finding {code}: {title}',
+    beforeBadge: 'Pickup · before',
+    afterBadge: 'Return · after',
+    findingsTitle: 'Findings',
+    findingsCount: '{count} findings in this sample',
+    groupEmpty: 'Nothing in this group for this sample.',
+    findingZone: 'Zone',
+    findingBox: 'Overlay box',
+    legendLabel: 'Overlay legend',
+    disclaimerTitle: 'What you are looking at',
+    disclaimerBody:
+      'Preview mode — sample findings from a bundled case, drawn over illustrative photos. A live build would call Nemotron 3.5 Super VL through Nebius Token Factory; it is not connected here.',
+    liveStatusTitle: 'Live model status',
+    liveStatusOff: 'Not connected — preview mode',
+    liveStatusOn: 'API key detected — live calls are not enabled in preview',
+    nextStep: 'Turn this into a report',
+    backToInspection: 'Back to inspection',
+  },
+  report: {
+    eyebrow: 'Step 3 · Report',
+    title: 'A dispute-ready evidence report',
+    lead:
+      'Neutral wording, both records side by side, findings grouped and hashed. Export the structured data or print a PDF.',
+    caseSelectorLabel: 'Sample case',
+    backToCompare: 'Back to Compare',
+    printButton: 'Print / save as PDF',
+    exportButton: 'Download JSON',
+    exportNotice:
+      'JSON export uses schema handoverproof.report/v0-preview. The file is generated in your browser.',
+    documentTitle: 'Handover Evidence Report',
+    documentSubtitle: 'Pickup vs return condition · neutral record',
+    previewStamp: 'PREVIEW — SAMPLE DATA',
+    reportIdLabel: 'Report ID',
+    generatedLabel: 'Generated',
+    generatedPending: 'Pending capture',
+    recordTitle: '{side} record',
+    recordReference: 'Reference',
+    recordCaptured: 'Captured',
+    recordZones: 'Zones covered',
+    recordMedia: 'Media items',
+    recordFormat: 'Normalized format',
+    recordHashes: 'SHA-256 digests',
+    hashPending: 'pending capture',
+    hashesHint:
+      'Digests are computed at capture time in live mode. Preview rows show placeholders.',
+    summaryTitle: 'Findings summary',
+    findingsTitle: 'Findings',
+    columnClass: 'Classification',
+    columnFinding: 'Finding',
+    columnZone: 'Zone',
+    columnBox: 'Overlay box',
+    attestationTitle: 'Attestation',
+    attestationBody:
+      'Both parties captured the same zones using the same protocol. Findings marked as pre-existing wear or filtered noise are excluded from damage claims. This report records observations; it does not determine liability.',
+    signaturePickup: 'Pickup signature',
+    signatureReturn: 'Return signature',
+    signatureLine: 'Sign & date',
+    documentFooter:
+      'Generated by HandoverProof in preview mode. Sample data — not a real inspection record.',
+  },
+  benchmark: {
+    eyebrow: 'Evaluation harness',
+    title: 'Does the model beat a pixel diff?',
+    lead:
+      'The benchmark compares a naive pixel diff with Nemotron 3.5 Super VL on paired pickup and return photos. The table stays empty until real measured runs are recorded — no illustrative numbers are filled in.',
+    columns: {
+      metric: 'Metric',
+      naive: 'Naive pixel diff',
+      model: 'Nemotron 3.5 Super VL',
+    },
+    rows: {
+      falsePositives: {
+        label: 'False positives per 100 photos',
+        hint: 'Shadows, reflections and dirt reported as damage',
+      },
+      latency: {
+        label: 'Latency per image pair',
+        hint: 'Median end-to-end turnaround',
+      },
+      cost: {
+        label: 'Estimated Token Factory cost',
+        hint: 'Per 100 image pairs, from measured token usage',
+      },
+    },
+    awaiting: 'awaiting run',
+    emptyTitle: 'No measured runs yet',
+    emptyBody:
+      'The harness has zero recorded runs. Placeholder figures would look like results, so the cells stay blank until a run is logged.',
+    harnessTitle: 'How a run will be recorded',
+    harnessSteps: [
+      'Paired pickup and return captures with hand-labelled ground truth for damage, wear and noise.',
+      'Two passes over the same inputs: a naive pixel diff and Nemotron 3.5 Super VL through Token Factory.',
+      'Logged per run: false positives per 100 photos, median latency per pair and estimated cost from measured token usage.',
+      'Results are written verbatim — including runs where the model loses.',
+    ],
+    statusTitle: 'Harness status',
+    statusModelLabel: 'Vision model',
+    statusModelValue: 'NVIDIA Nemotron 3.5 Super VL',
+    statusEndpointLabel: 'Token Factory endpoint',
+    statusRunsLabel: 'Recorded runs',
+    statusRunsValue: '0',
+  },
+} satisfies LocaleDictionary
+
+export default en

@@ -1,0 +1,78 @@
+import { ArrowRight } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { SeverityPill } from '@/components/shared/status-pill'
+import type { Locale } from '@/lib/i18n/registry'
+import { routePathWithQuery } from '@/lib/i18n/routes'
+import type { LocaleDictionary } from '@/lib/i18n/types'
+import type { SampleCase } from '@/lib/types'
+
+export function SampleCaseGrid({
+  locale,
+  dictionary,
+  sampleCases,
+}: {
+  locale: Locale
+  dictionary: LocaleDictionary
+  sampleCases: SampleCase[]
+}) {
+  return (
+    <ul className="mt-8 grid gap-5 md:grid-cols-3">
+      {sampleCases.map((sampleCase) => {
+        const copy = dictionary.cases[sampleCase.id]
+        const href = routePathWithQuery(locale, 'compare', {
+          case: sampleCase.id,
+        })
+        return (
+          <li
+            key={sampleCase.id}
+            className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-foreground/40 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
+          >
+            <Image
+              src={sampleCase.after.src}
+              alt={copy.alt}
+              width={sampleCase.after.width}
+              height={sampleCase.after.height}
+              className="aspect-[4/3] w-full object-cover"
+            />
+            <div className="flex flex-1 flex-col p-4 sm:p-5">
+              <div className="flex flex-col items-start gap-2">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                  {dictionary.common.sampleCase}
+                </span>
+                <SeverityPill
+                  severity={sampleCase.featuredSeverity}
+                  label={dictionary.status[sampleCase.featuredSeverity].label}
+                  className="whitespace-nowrap"
+                />
+              </div>
+              <h3 className="mt-3 text-lg font-semibold tracking-tight">
+                <Link
+                  href={href}
+                  className="focus-visible:outline-none after:absolute after:inset-0"
+                >
+                  {copy.title}
+                </Link>
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {copy.summary}
+              </p>
+              <div className="mt-auto flex flex-col gap-2 pt-4">
+                <p className="text-balance font-mono text-xs tracking-wide text-muted-foreground">
+                  {copy.outcome}
+                </p>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-foreground">
+                  {dictionary.common.openInCompare}
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                  />
+                </p>
+              </div>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

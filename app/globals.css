@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-wear: var(--wear);
+  --color-damage: var(--damage);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/*
+ * Tokens pair a light and a dark value through light-dark(). The page follows
+ * prefers-color-scheme by default; the theme toggle pins a choice by setting
+ * .light/.dark on <html> from a cookie, so the first paint is always correct.
+ */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f5f5f2, #0d100f);
+  --foreground: light-dark(#111514, #eceee9);
+  --card: light-dark(#fdfdfb, #141817);
+  --card-foreground: light-dark(#111514, #eceee9);
+  --popover: light-dark(#fdfdfb, #141817);
+  --popover-foreground: light-dark(#111514, #eceee9);
+  --primary: light-dark(#111514, #eceee9);
+  --primary-foreground: light-dark(#f7f7f4, #0d100f);
+  --secondary: light-dark(#e8e9e3, #1c2220);
+  --secondary-foreground: light-dark(#111514, #eceee9);
+  --muted: light-dark(#ebebe6, #191e1c);
+  --muted-foreground: light-dark(#545b57, #a1a9a4);
+  --accent: light-dark(#e3e5df, #202624);
+  --accent-foreground: light-dark(#111514, #eceee9);
+  --destructive: light-dark(#b3261e, #ff7b6e);
+  --border: light-dark(#d2d5cd, #2a312e);
+  --input: light-dark(#c5c9c0, #343c39);
+  --ring: light-dark(#111514, #a1a9a4);
+  --ok: light-dark(#0a6b46, #45cd91);
+  --wear: light-dark(#8a5207, #f0b245);
+  --damage: light-dark(#b3261e, #ff7b6e);
+  --radius: 0.25rem;
+}
+
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-foreground text-background;
+  }
+}
+
+/* The evidence report is printed as a light document regardless of theme. */
+@media print {
+  :root,
+  .dark,
+  .light,
+  :root:not(.light) {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #111111;
+    --card: #ffffff;
+    --card-foreground: #111111;
+    --popover: #ffffff;
+    --popover-foreground: #111111;
+    --primary: #111111;
+    --primary-foreground: #ffffff;
+    --secondary: #f0f0ec;
+    --secondary-foreground: #111111;
+    --muted: #f2f2ee;
+    --muted-foreground: #444a46;
+    --accent: #eceee8;
+    --accent-foreground: #111111;
+    --border: #c8cbc4;
+    --input: #c8cbc4;
+    --ring: #111111;
+    --ok: #0a6b46;
+    --wear: #8a5207;
+    --damage: #b3261e;
+    --destructive: #b3261e;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}
