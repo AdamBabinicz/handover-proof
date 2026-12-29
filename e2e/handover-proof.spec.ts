@@ -162,3 +162,15 @@ test('sets security headers on HTML responses', async ({ request }) => {
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin')
   expect(h['cross-origin-opener-policy']).toBe('same-origin')
 })
+
+test('serves robots.txt and localized sitemap.xml', async ({ request }) => {
+  const robots = await request.get('/robots.txt')
+  expect(robots.status()).toBe(200)
+  expect(await robots.text()).toContain('/sitemap.xml')
+
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.status()).toBe(200)
+  const xml = await sitemap.text()
+  expect(xml).toContain('/en/inspect')
+  expect(xml).toContain('/pl/inspekcja')
+})
