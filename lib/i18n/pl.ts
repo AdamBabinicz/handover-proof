@@ -213,7 +213,11 @@ const pl = {
     dimensionsUnknown: 'Niedostępne w przeglądarce',
     conversionLocal: 'Podgląd lokalny — konwersja oczekuje',
     conversionAlready: 'Już w formacie AVIF',
-    conversionPending: 'Kolejka do /api/convert-avif — punkt końcowy nieaktywny',
+    conversionPending: 'Normalizacja do AVIF...',
+    conversionConverted: 'Skonwertowano do AVIF',
+    conversionFailed: 'Błąd konwersji do AVIF',
+    metaAvifSize: 'Rozmiar AVIF',
+    metaSha256: 'SHA-256',
     videoTitle: 'Wideo z obchodu (opcjonalnie)',
     videoLead:
       'Krótki, powolny obchód auta pomaga, gdy zdjęcie jest niejednoznaczne. Klip zostaje lokalnie w trybie podglądu.',

@@ -79,7 +79,7 @@ export interface InspectionProfile {
   }
 }
 
-export type ConversionState = 'local-preview' | 'already-avif' | 'pending-endpoint'
+export type ConversionState = 'local-preview' | 'already-avif' | 'pending-endpoint' | 'converted' | 'failed'
 
 export interface MediaAsset {
   id: string
@@ -92,6 +92,8 @@ export interface MediaAsset {
   sizeBytes: number
   targetFormat: 'avif'
   conversion: ConversionState
+  normalizedSizeBytes?: number | null
+  sha256?: string | null
 }
 
 export interface ReportHash {

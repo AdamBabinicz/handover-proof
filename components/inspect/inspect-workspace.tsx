@@ -55,6 +55,7 @@ export function InspectWorkspace({
   const [video, setVideo] = useState<VideoSlotValue | null>(null)
   const [videoError, setVideoError] = useState<string | null>(null)
   const previewUrlsRef = useRef<Partial<Record<SlotKey, string | null>>>({})
+  const uploadSeqRef = useRef<Partial<Record<SlotKey, number>>>({})
 
   useEffect(() => {
     const urls = previewUrlsRef.current
@@ -87,8 +88,16 @@ export function InspectWorkspace({
       return next
     })
 
+    const seq = (uploadSeqRef.current[key] ?? 0) + 1
+    uploadSeqRef.current[key] = seq
+
     const preview = await readImagePreview(file)
-    const asset = buildMediaAsset({
+    if (uploadSeqRef.current[key] !== seq) {
+      revokePreviewUrl(preview.previewUrl)
+      return
+    }
+
+    const baseAsset = buildMediaAsset({
       file,
       side,
       zoneId,
@@ -96,18 +105,57 @@ export function InspectWorkspace({
       height: preview.height,
       id: key,
     })
-    const conversion = await requestAvifConversion({ asset, source: file })
+    const pendingAsset = { ...baseAsset, conversion: 'pending-endpoint' as const }
 
     revokePreviewUrl(previewUrlsRef.current[key])
     previewUrlsRef.current[key] = preview.previewUrl
     setSlots((previous) => ({
       ...previous,
-      [key]: { asset, previewUrl: preview.previewUrl, conversion },
+      [key]: {
+        asset: pendingAsset,
+        previewUrl: preview.previewUrl,
+        conversion: {
+          status: 'pending-endpoint',
+          endpoint: '/api/convert-avif',
+          href: null,
+          sha256: null,
+          width: null,
+          height: null,
+          normalizedSizeBytes: null,
+        },
+      },
+    }))
+
+    const conversion = await requestAvifConversion({ asset: baseAsset, source: file })
+    if (uploadSeqRef.current[key] !== seq) {
+      revokePreviewUrl(conversion.href)
+      return
+    }
+
+    const nextPreviewUrl = conversion.href ?? preview.previewUrl
+    if (conversion.href && conversion.href !== preview.previewUrl) {
+      revokePreviewUrl(previewUrlsRef.current[key])
+      previewUrlsRef.current[key] = conversion.href
+    }
+
+    const updatedAsset = {
+      ...baseAsset,
+      width: conversion.width ?? baseAsset.width,
+      height: conversion.height ?? baseAsset.height,
+      conversion: conversion.status,
+      normalizedSizeBytes: conversion.normalizedSizeBytes,
+      sha256: conversion.sha256,
+    }
+
+    setSlots((previous) => ({
+      ...previous,
+      [key]: { asset: updatedAsset, previewUrl: nextPreviewUrl, conversion },
     }))
   }
 
   function clearPhoto(zoneId: SurfaceZoneId, side: Side) {
     const key = slotKey(zoneId, side)
+    uploadSeqRef.current[key] = (uploadSeqRef.current[key] ?? 0) + 1
     revokePreviewUrl(previewUrlsRef.current[key])
     delete previewUrlsRef.current[key]
     setSlots((previous) => {

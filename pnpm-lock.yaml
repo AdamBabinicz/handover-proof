@@ -35,6 +35,9 @@ importers:
       shadcn:
         specifier: ^4.11.0
         version: 4.19.0(typescript@5.7.3)
+      sharp:
+        specifier: ^0.35.6
+        version: 0.35.6(@types/node@24.10.4)
       tailwind-merge:
         specifier: ^3.3.1
         version: 3.4.0
@@ -57,9 +60,6 @@ importers:
       postcss:
         specifier: ^8.5
         version: 8.5.32
-      sharp:
-        specifier: ^0.35.6
-        version: 0.35.6(@types/node@24.10.4)
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3

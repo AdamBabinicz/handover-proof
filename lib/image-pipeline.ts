@@ -1,10 +1,6 @@
 import type { ConversionState, MediaAsset, Side, SurfaceZoneId } from './types'
 
 export const TARGET_FORMAT = 'avif' as const
-/**
- * Future server endpoint that will normalize uploads to AVIF. It does not
- * exist yet, so requestAvifConversion() reports "pending" instead of pretending.
- */
 export const IMAGE_PIPELINE_ENDPOINT = '/api/convert-avif'
 
 export const ACCEPTED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif', '.avif'] as const
@@ -79,6 +75,8 @@ export function buildMediaAsset(input: MediaAssetInput): MediaAsset {
     sizeBytes: input.file.size,
     targetFormat: TARGET_FORMAT,
     conversion: conversionStateFor(format),
+    normalizedSizeBytes: null,
+    sha256: null,
   }
 }
 
@@ -119,20 +117,80 @@ export interface AvifConversionRequest {
 }
 
 export interface AvifConversionResult {
-  status: 'pending-endpoint' | 'converted'
+  status: 'pending-endpoint' | 'converted' | 'already-avif' | 'failed'
   endpoint: string
   href: string | null
+  sha256: string | null
+  width: number | null
+  height: number | null
+  normalizedSizeBytes: number | null
+  errorMessage?: string
 }
 
 /**
- * Adapter seam for AVIF normalization. No endpoint is deployed in this skeleton,
- * so the request resolves to "pending-endpoint" and the UI labels it as such.
+ * Send uploaded image bytes to /api/convert-avif for real sharp normalization
+ * and server-side SHA-256 hashing. Falls back honestly with status="failed".
  */
 export async function requestAvifConversion(
   request: AvifConversionRequest,
 ): Promise<AvifConversionResult> {
-  if (request.asset.conversion === 'already-avif') {
-    return { status: 'converted', endpoint: IMAGE_PIPELINE_ENDPOINT, href: null }
+  const form = new FormData()
+  form.append('file', request.source, request.asset.fileName)
+
+  try {
+    const response = await fetch(IMAGE_PIPELINE_ENDPOINT, {
+      method: 'POST',
+      body: form,
+    })
+
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`
+      try {
+        const body = (await response.json()) as { message?: string }
+        if (body.message) message = body.message
+      } catch {
+        // Keep status message fallback
+      }
+      return {
+        status: 'failed',
+        endpoint: IMAGE_PIPELINE_ENDPOINT,
+        href: null,
+        sha256: null,
+        width: null,
+        height: null,
+        normalizedSizeBytes: null,
+        errorMessage: message,
+      }
+    }
+
+    const avifBlob = await response.blob()
+    const href = URL.createObjectURL(avifBlob)
+    const sha256 = response.headers.get('X-SHA256')
+    const width = Number(response.headers.get('X-Image-Width')) || null
+    const height = Number(response.headers.get('X-Image-Height')) || null
+    const normalizedSizeBytes =
+      Number(response.headers.get('X-Normalized-Size')) || avifBlob.size
+    const alreadyAvif = response.headers.get('X-Already-Avif') === 'true'
+
+    return {
+      status: alreadyAvif ? 'already-avif' : 'converted',
+      endpoint: IMAGE_PIPELINE_ENDPOINT,
+      href,
+      sha256,
+      width,
+      height,
+      normalizedSizeBytes,
+    }
+  } catch (error) {
+    return {
+      status: 'failed',
+      endpoint: IMAGE_PIPELINE_ENDPOINT,
+      href: null,
+      sha256: null,
+      width: null,
+      height: null,
+      normalizedSizeBytes: null,
+      errorMessage: error instanceof Error ? error.message : 'Network error',
+    }
   }
-  return { status: 'pending-endpoint', endpoint: IMAGE_PIPELINE_ENDPOINT, href: null }
 }

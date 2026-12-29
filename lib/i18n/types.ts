@@ -136,6 +136,10 @@ export interface LocaleDictionary {
     conversionLocal: string
     conversionAlready: string
     conversionPending: string
+    conversionConverted: string
+    conversionFailed: string
+    metaAvifSize: string
+    metaSha256: string
     videoTitle: string
     videoLead: string
     videoPrompt: string

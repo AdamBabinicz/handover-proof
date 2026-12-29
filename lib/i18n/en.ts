@@ -212,7 +212,11 @@ const en = {
     dimensionsUnknown: 'Unavailable in browser',
     conversionLocal: 'Local preview — conversion pending',
     conversionAlready: 'Already AVIF',
-    conversionPending: 'Queued for /api/convert-avif — endpoint not active',
+    conversionPending: 'Normalizing to AVIF...',
+    conversionConverted: 'Converted to AVIF',
+    conversionFailed: 'AVIF conversion failed',
+    metaAvifSize: 'AVIF size',
+    metaSha256: 'SHA-256',
     videoTitle: 'Walkaround video (optional)',
     videoLead:
       'A short slow pan around the car helps when a photo is ambiguous. The clip stays local in preview mode.',
