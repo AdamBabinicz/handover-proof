@@ -247,6 +247,13 @@ const en = {
     exportManifest: 'Download manifest (JSON)',
     clearSession: 'Clear session',
     savedLocallyNote: 'Normalized AVIF photos and SHA-256 hashes are saved locally in this browser (IndexedDB) until you clear them.',
+    compareTitle: 'Before / after comparison',
+    compareLead: 'Drag the handle or use the slider to compare pickup and return photos for this zone.',
+    compareModeSlider: 'Slider',
+    compareModeSideBySide: 'Side by side',
+    compareSliderLabel: 'Before and after wipe position',
+    compareBefore: 'Pickup (before)',
+    compareAfter: 'Return (after)',
   },
   compare: {
     eyebrow: 'Step 2 · Compare',

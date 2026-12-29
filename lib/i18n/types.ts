@@ -167,6 +167,13 @@ export interface LocaleDictionary {
     exportManifest: string
     clearSession: string
     savedLocallyNote: string
+    compareTitle: string
+    compareLead: string
+    compareModeSlider: string
+    compareModeSideBySide: string
+    compareSliderLabel: string
+    compareBefore: string
+    compareAfter: string
   }
   compare: {
     eyebrow: string

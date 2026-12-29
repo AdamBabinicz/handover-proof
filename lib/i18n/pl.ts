@@ -249,6 +249,13 @@ const pl = {
     exportManifest: 'Pobierz manifest (JSON)',
     clearSession: 'Wyczyść sesję',
     savedLocallyNote: 'Znormalizowane zdjęcia AVIF i skróty SHA-256 są zapisywane lokalnie w tej przeglądarce (IndexedDB) do czasu wyczyszczenia.',
+    compareTitle: 'Porównanie przed i po',
+    compareLead: 'Przeciągnij uchwyt albo użyj suwaka, aby porównać zdjęcia odbioru i zwrotu dla tej strefy.',
+    compareModeSlider: 'Suwak',
+    compareModeSideBySide: 'Obok siebie',
+    compareSliderLabel: 'Pozycja suwaka porównania',
+    compareBefore: 'Odbiór (przed)',
+    compareAfter: 'Zwrot (po)',
   },
   compare: {
     eyebrow: 'Krok 2 · Porównanie',

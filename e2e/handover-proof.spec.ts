@@ -230,3 +230,19 @@ test('verifies authentic sample AVIF and flags a 1-byte tampered copy on /en/rep
   await verifierInput.setInputFiles({ name: 'bumper-tampered.avif', mimeType: 'image/avif', buffer: tampered })
   await expect(page.getByText(/Hash mismatch/i)).toBeVisible()
 })
+
+test('shows interactive before/after slider and side-by-side mode on /en/inspect once both photos exist', async ({ page }) => {
+  await page.goto('/en/inspect')
+  const imageInputs = page.locator('input[type="file"][accept*="image"]')
+  await imageInputs.nth(0).setInputFiles('public/samples/bumper-before.avif')
+  await imageInputs.nth(1).setInputFiles('public/samples/bumper-after.avif')
+
+  const slider = page.getByLabel('Before and after wipe position')
+  await expect(slider).toBeVisible()
+  await slider.fill('25')
+  await expect(slider).toHaveValue('25')
+
+  await page.getByRole('button', { name: 'Side by side' }).click()
+  await expect(page.getByRole('button', { name: 'Side by side' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('header [style], main [style], footer [style]')).toHaveCount(0)
+})

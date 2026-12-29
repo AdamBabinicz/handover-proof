@@ -3,6 +3,7 @@
 import { ArrowRight, Download, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { UploadZone, type PhotoSlot } from '@/components/inspect/upload-zone'
+import { ZoneCompareSlider } from '@/components/inspect/zone-compare-slider'
 import {
   VideoSlot,
   type VideoSlotValue,
@@ -451,6 +452,16 @@ export function InspectWorkspace({
           })}
         </div>
       </fieldset>
+
+      {activePickup?.previewUrl && activeReturn?.previewUrl ? (
+        <ZoneCompareSlider
+          beforeUrl={activePickup.previewUrl}
+          afterUrl={activeReturn.previewUrl}
+          zoneLabel={dictionary.zones[activeZone.id]}
+          dictionary={dictionary}
+          findings={activeAnalysis?.status === 'ok' ? activeAnalysis.data.findings : undefined}
+        />
+      ) : null}
 
       {canAnalyzeZone ? (
         <section
