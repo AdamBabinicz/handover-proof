@@ -60,6 +60,16 @@ export async function generateMetadata({
   const fullTitle = `${dictionary.brand.name} — ${dictionary.brand.tagline}`
   return {
     metadataBase: getMetadataBase(),
+    manifest: '/manifest.webmanifest',
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+        { url: '/icon.svg', type: 'image/svg+xml' },
+        { url: '/icon-light-32x32.png', sizes: '32x32', type: 'image/png', media: '(prefers-color-scheme: light)' },
+        { url: '/icon-dark-32x32.png', sizes: '32x32', type: 'image/png', media: '(prefers-color-scheme: dark)' },
+      ],
+      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
     applicationName: dictionary.brand.name,
     title: {
       default: fullTitle,

@@ -135,3 +135,20 @@ test('serves all 6 Open Graph tags and valid og-image.png on EN and PL pages', a
     expect(ogImage).toMatch(/\/og-image\.png$/)
   }
 })
+
+test('serves favicon suite and web manifest', async ({ request }) => {
+  for (const [path, typePart] of [
+    ['/favicon.ico', 'icon'],
+    ['/icon.svg', 'svg'],
+    ['/icon-light-32x32.png', 'image/png'],
+    ['/icon-dark-32x32.png', 'image/png'],
+    ['/apple-icon.png', 'image/png'],
+    ['/icon-192.png', 'image/png'],
+    ['/icon-512.png', 'image/png'],
+    ['/manifest.webmanifest', 'json'],
+  ] as const) {
+    const res = await request.get(path)
+    expect(res.status(), `${path} status`).toBe(200)
+    expect((res.headers()['content-type'] ?? '').toLowerCase(), `${path} type`).toContain(typePart)
+  }
+})
