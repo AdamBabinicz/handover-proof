@@ -290,8 +290,9 @@ const pl = {
     recordFormat: 'Format znormalizowany',
     recordHashes: 'Skróty SHA-256',
     hashPending: 'oczekuje na zapis',
+    hashVerified: 'zweryfikowano z bajtów pliku',
     hashesHint:
-      'Skróty są liczone w chwili zapisu w trybie produkcyjnym. W podglądzie wiersze pokazują placeholdery.',
+      'Skróty SHA-256 są liczone bezpośrednio z bajtów plików .avif. Ustalenia pozostają danymi przykładowymi do czasu uruchomienia modelu Nebius VL.',
     summaryTitle: 'Podsumowanie ustaleń',
     findingsTitle: 'Ustalenia',
     columnClass: 'Klasyfikacja',
@@ -332,9 +333,9 @@ const pl = {
       },
     },
     awaiting: 'oczekuje na przebieg',
-    emptyTitle: 'Brak zmierzonych przebiegów',
+    emptyTitle: 'Kolumna modelu czeka na klucz API',
     emptyBody:
-      'Stanowisko ma zero zapisanych przebiegów. Zastępcze liczby wyglądałyby jak wyniki, więc komórki pozostają puste do czasu zapisania pomiaru.',
+      'Naiwna różnica pikseli jest zmierzona lokalnie na 3 parach próbek przez scripts/run-benchmark.ts. Komórki Nemotron 3.5 Super VL pozostają puste do czasu prawdziwych przebiegów Token Factory.',
     harnessTitle: 'Jak zostanie zapisany przebieg',
     harnessSteps: [
       'Pary zdjęć z wydania i zwrotu z ręcznie oznaczonym wzorcem dla uszkodzeń, zużycia i szumu.',
@@ -347,7 +348,17 @@ const pl = {
     statusModelValue: 'NVIDIA Nemotron 3.5 Super VL',
     statusEndpointLabel: 'Punkt końcowy Token Factory',
     statusRunsLabel: 'Zapisane przebiegi',
-    statusRunsValue: '0',
+    statusRunsValue: '1 baza (0 VL)',
+    naiveDiffSummary: '{pct}% śr. zmian · {regions} regionów',
+    naiveLatencyValue: '{ms} ms / parę',
+    naiveCostValue: '0,00 USD (lokalnie)',
+    baselineTableTitle: 'Zmierzona baza naiwnej różnicy pikseli (próbki)',
+    baselineTableLead: 'Wyliczono deterministycznie przez sharp + lib/pixel-diff.ts (próg euklidesowy RGB {threshold}). Odtwarzalne przez pnpm benchmark:baseline.',
+    baselineColPair: 'Para zdjęć',
+    baselineColChanged: 'Zmienione piksele',
+    baselineColRegions: 'Wykryte regiony',
+    baselineColLatency: 'Czas',
+    baselineColHashes: 'SHA-256 (przed / po)',
   },
 } satisfies LocaleDictionary
 

@@ -77,23 +77,32 @@ function RecordBlock({
           {dictionary.report.recordHashes}
         </p>
         <ul className="mt-2 flex flex-col gap-1.5">
-          {record.hashes.map((hash) => (
-            <li
-              key={hash.id}
-              className="rounded-sm border border-dashed border-border bg-card px-2 py-1.5 font-mono text-xs"
-            >
-              <span className="block break-all text-muted-foreground">
-                {hash.assetName}
-              </span>
-              <span className="break-all">
-                {hash.algorithm}:{hash.value ?? '—'}
-              </span>
-              <span className="text-muted-foreground">
-                {' '}
-                · {dictionary.report.hashPending}
-              </span>
-            </li>
-          ))}
+          {record.hashes.map((hash) => {
+            const verified = Boolean(hash.value)
+            return (
+              <li
+                key={hash.id}
+                className={cn(
+                  'rounded-sm border bg-card px-2 py-1.5 font-mono text-xs',
+                  verified ? 'border-border' : 'border-dashed border-border',
+                )}
+              >
+                <span className="block break-all text-muted-foreground">
+                  {hash.assetName}
+                </span>
+                <span className="break-all">
+                  {hash.algorithm}:{hash.value ?? '—'}
+                </span>
+                <span className="text-muted-foreground">
+                  {' '}
+                  ·{' '}
+                  {verified
+                    ? dictionary.report.hashVerified
+                    : dictionary.report.hashPending}
+                </span>
+              </li>
+            )
+          })}
         </ul>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           {dictionary.report.hashesHint}

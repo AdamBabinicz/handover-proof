@@ -288,8 +288,9 @@ const en = {
     recordFormat: 'Normalized format',
     recordHashes: 'SHA-256 digests',
     hashPending: 'pending capture',
+    hashVerified: 'verified from file bytes',
     hashesHint:
-      'Digests are computed at capture time in live mode. Preview rows show placeholders.',
+      'SHA-256 digests are computed directly from the bundled .avif sample bytes. Findings remain preview data until live Nebius VL runs.',
     summaryTitle: 'Findings summary',
     findingsTitle: 'Findings',
     columnClass: 'Classification',
@@ -330,9 +331,9 @@ const en = {
       },
     },
     awaiting: 'awaiting run',
-    emptyTitle: 'No measured runs yet',
+    emptyTitle: 'Model column awaits live API key',
     emptyBody:
-      'The harness has zero recorded runs. Placeholder figures would look like results, so the cells stay blank until a run is logged.',
+      'The naive pixel-diff baseline is measured locally on the 3 bundled sample pairs via scripts/run-benchmark.ts. Nemotron 3.5 Super VL cells stay blank until real Token Factory runs are logged.',
     harnessTitle: 'How a run will be recorded',
     harnessSteps: [
       'Paired pickup and return captures with hand-labelled ground truth for damage, wear and noise.',
@@ -345,7 +346,17 @@ const en = {
     statusModelValue: 'NVIDIA Nemotron 3.5 Super VL',
     statusEndpointLabel: 'Token Factory endpoint',
     statusRunsLabel: 'Recorded runs',
-    statusRunsValue: '0',
+    statusRunsValue: '1 baseline (0 VL)',
+    naiveDiffSummary: '{pct}% avg changed · {regions} regions',
+    naiveLatencyValue: '{ms} ms / pair',
+    naiveCostValue: '$0.00 (local)',
+    baselineTableTitle: 'Measured naive pixel-diff baseline (bundled samples)',
+    baselineTableLead: 'Computed deterministically with sharp + lib/pixel-diff.ts (RGB Euclidean threshold {threshold}). Reproducible via pnpm benchmark:baseline.',
+    baselineColPair: 'Sample pair',
+    baselineColChanged: 'Changed pixels',
+    baselineColRegions: 'Flagged regions',
+    baselineColLatency: 'Time',
+    baselineColHashes: 'SHA-256 (before / after)',
   },
 } satisfies LocaleDictionary
 

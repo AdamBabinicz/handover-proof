@@ -1,10 +1,46 @@
 import { CircleAlert, Gauge } from 'lucide-react'
 import { PageHeading } from '@/components/shared/page-heading'
-import type { BenchmarkMetric } from '@/lib/i18n/types'
-import type { LocaleDictionary } from '@/lib/i18n/types'
+import {
+  BASELINE_SUMMARY,
+  PIXEL_DIFF_THRESHOLD,
+  SAMPLE_BASELINE,
+} from '@/lib/generated/sample-baseline'
+import { fmt } from '@/lib/i18n/format'
+import type { BenchmarkMetric, LocaleDictionary } from '@/lib/i18n/types'
 import type { InspectionProfile } from '@/lib/types'
 
 const METRICS: BenchmarkMetric[] = ['falsePositives', 'latency', 'cost']
+
+function naiveValueFor(metric: BenchmarkMetric, dictionary: LocaleDictionary): string {
+  const copy = dictionary.benchmark
+  if (metric === 'falsePositives') {
+    return fmt(copy.naiveDiffSummary, {
+      pct: String(BASELINE_SUMMARY.avgChangedPct),
+      regions: String(BASELINE_SUMMARY.totalRegions),
+    })
+  }
+  if (metric === 'latency') {
+    return fmt(copy.naiveLatencyValue, {
+      ms: String(BASELINE_SUMMARY.avgLatencyMs),
+    })
+  }
+  return copy.naiveCostValue
+}
+
+function MeasuredCell({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="md:border-l md:border-border md:px-5 md:py-4">
+      <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:hidden">
+        {label}
+      </p>
+      <p className="mt-1 md:mt-0">
+        <span className="inline-flex items-center rounded-sm border border-border bg-muted px-2 py-1 font-mono text-xs text-foreground">
+          {value}
+        </span>
+      </p>
+    </div>
+  )
+}
 
 function EmptyCell({
   label,
@@ -35,6 +71,7 @@ export function BenchmarkView({
   profile: InspectionProfile
 }) {
   const copy = dictionary.benchmark
+  const sampleRows = Object.entries(SAMPLE_BASELINE)
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -69,11 +106,58 @@ export function BenchmarkView({
                     {copy.rows[metric].hint}
                   </p>
                 </div>
-                <EmptyCell label={copy.columns.naive} dictionary={dictionary} />
+                <MeasuredCell
+                  label={copy.columns.naive}
+                  value={naiveValueFor(metric, dictionary)}
+                />
                 <EmptyCell label={copy.columns.model} dictionary={dictionary} />
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="baseline-pairs-title"
+        className="mt-6 overflow-hidden rounded-lg border border-border bg-card"
+      >
+        <div className="border-b border-border px-5 py-4">
+          <h2 id="baseline-pairs-title" className="text-base font-semibold tracking-tight">
+            {copy.baselineTableTitle}
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            {fmt(copy.baselineTableLead, { threshold: String(PIXEL_DIFF_THRESHOLD) })}
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[40rem] text-left text-sm">
+            <thead className="border-b border-border bg-muted font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-5 py-2.5 font-medium">{copy.baselineColPair}</th>
+                <th className="px-4 py-2.5 font-medium">{copy.baselineColChanged}</th>
+                <th className="px-4 py-2.5 font-medium">{copy.baselineColRegions}</th>
+                <th className="px-4 py-2.5 font-medium">{copy.baselineColLatency}</th>
+                <th className="px-5 py-2.5 font-medium">{copy.baselineColHashes}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sampleRows.map(([id, row]) => (
+                <tr key={id} className="border-t border-border first:border-t-0">
+                  <td className="px-5 py-3 font-mono text-xs">{id}</td>
+                  <td className="px-4 py-3 font-mono text-xs">
+                    {row.changedPct.toFixed(2)}%
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs">{row.regionsCount}</td>
+                  <td className="px-4 py-3 font-mono text-xs">
+                    {row.elapsedMs.toFixed(1)} ms
+                  </td>
+                  <td className="px-5 py-3 font-mono text-[11px] text-muted-foreground">
+                    {row.beforeSha256.slice(0, 12)} / {row.afterSha256.slice(0, 12)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

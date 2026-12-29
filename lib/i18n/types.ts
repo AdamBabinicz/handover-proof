@@ -203,6 +203,7 @@ export interface LocaleDictionary {
     recordFormat: string
     recordHashes: string
     hashPending: string
+    hashVerified: string
     hashesHint: string
     summaryTitle: string
     findingsTitle: string
@@ -238,5 +239,15 @@ export interface LocaleDictionary {
     statusEndpointLabel: string
     statusRunsLabel: string
     statusRunsValue: string
+    naiveDiffSummary: string
+    naiveLatencyValue: string
+    naiveCostValue: string
+    baselineTableTitle: string
+    baselineTableLead: string
+    baselineColPair: string
+    baselineColChanged: string
+    baselineColRegions: string
+    baselineColLatency: string
+    baselineColHashes: string
   }
 }

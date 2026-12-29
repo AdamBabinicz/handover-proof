@@ -1,3 +1,4 @@
+import { SAMPLE_BASELINE } from './generated/sample-baseline.ts'
 import type {
   Finding,
   HandoverRecordMeta,
@@ -30,6 +31,12 @@ function recordFor(
 ): HandoverRecordMeta {
   const src = side === 'pickup' ? sampleCase.before.src : sampleCase.after.src
   const prefix = side === 'pickup' ? 'PICKUP' : 'RETURN'
+  const baseline = SAMPLE_BASELINE[sampleCase.id]
+  const digest = baseline
+    ? side === 'pickup'
+      ? baseline.beforeSha256
+      : baseline.afterSha256
+    : null
   return {
     side,
     reference: `${prefix}-${sampleCase.id.toUpperCase()}`,
@@ -42,7 +49,7 @@ function recordFor(
         id: `${sampleCase.id}:${side}`,
         assetName: baseName(src),
         algorithm: 'sha256',
-        value: null,
+        value: digest,
       },
     ],
   }
