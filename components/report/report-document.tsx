@@ -257,7 +257,7 @@ export function ReportDocument({
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {dictionary.report.attestationBody}
         </p>
-        <div className="mt-7 grid gap-6 sm:grid-cols-2">
+        <div className="mt-7 grid break-inside-avoid gap-6 sm:grid-cols-2">
           {[
             dictionary.report.signaturePickup,
             dictionary.report.signatureReturn,

@@ -89,7 +89,7 @@ const pl = {
     'bumper-scratch': {
       title: 'Świeże starcie zderzaka przedniego',
       note:
-        'Głębokie białe przetarcie z lekkim wgnieceniem, lewy dolny fragment zderzaka. Nieobecne na zdjęciu z wydania.',
+        'Płytkie jasne przetarcie lakieru na lewym dolnym narożniku zderzaka, bez wgniecenia. Nieobecne na zdjęciu z wydania.',
     },
     'bumper-grille-dirt': {
       title: 'Brud w atrapie i na ramce tablicy',

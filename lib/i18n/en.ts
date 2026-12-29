@@ -89,7 +89,7 @@ const en = {
     'bumper-scratch': {
       title: 'Fresh scrape on front bumper',
       note:
-        'Deep white scuff with a slight dent on the lower-left of the bumper. Absent in the pickup photo.',
+        'Shallow light scuff on the lower-left corner of the bumper, with no dent visible. Absent in the pickup photo.',
     },
     'bumper-grille-dirt': {
       title: 'Grille & plate-holder dirt',
