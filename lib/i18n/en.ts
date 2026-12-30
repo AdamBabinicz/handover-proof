@@ -349,7 +349,7 @@ const en = {
     eyebrow: 'Evaluation harness',
     title: 'Does the model beat a pixel diff?',
     lead:
-      'The benchmark compares a naive pixel diff with Nemotron 3.5 Super VL on paired pickup and return photos. The table stays empty until real measured runs are recorded — no illustrative numbers are filled in.',
+      'The benchmark compares a naive pixel diff with Nemotron 3.5 Super VL on paired pickup and return photos. The pixel-diff baseline is measured locally; the Nemotron VL column stays empty until live runs are recorded — no illustrative numbers are filled in.',
     columns: {
       metric: 'Metric',
       naive: 'Naive pixel diff',

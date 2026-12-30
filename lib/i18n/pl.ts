@@ -351,7 +351,7 @@ const pl = {
     eyebrow: 'Stanowisko ewaluacyjne',
     title: 'Czy model wygrywa z różnicą pikseli?',
     lead:
-      'Benchmark porównuje naiwną różnicę pikseli z Nemotron 3.5 Super VL na parach zdjęć z wydania i zwrotu. Tabela pozostaje pusta, dopóki nie zostaną zapisane realne pomiary — nie wpisujemy ilustracyjnych liczb.',
+      'Benchmark porównuje naiwną różnicę pikseli z Nemotron 3.5 Super VL na parach zdjęć z wydania i zwrotu. Baza różnicy pikseli jest zmierzona lokalnie; kolumna Nemotron VL pozostaje pusta do czasu realnych przebiegów — nie wpisujemy ilustracyjnych liczb.',
     columns: {
       metric: 'Metryka',
       naive: 'Naiwna różnica pikseli',
