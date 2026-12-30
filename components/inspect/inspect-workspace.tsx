@@ -11,6 +11,7 @@ import {
 import { ActionButton, ActionLink } from '@/components/shared/action'
 import { severityStyles } from '@/components/shared/severity'
 import { formatBox } from '@/lib/format'
+import { assessImageQualityBlob } from '@/lib/image-quality'
 import { fmt } from '@/lib/i18n/format'
 import type { Locale } from '@/lib/i18n/registry'
 import { routePath } from '@/lib/i18n/routes'
@@ -185,7 +186,10 @@ export function InspectWorkspace({
       },
     }))
 
-    const conversion = await requestAvifConversion({ asset: baseAsset, source: file })
+    const [conversion, quality] = await Promise.all([
+      requestAvifConversion({ asset: baseAsset, source: file }),
+      assessImageQualityBlob(file),
+    ])
     if (uploadSeqRef.current[key] !== seq) {
       revokePreviewUrl(conversion.href)
       return
@@ -204,6 +208,7 @@ export function InspectWorkspace({
       conversion: conversion.status,
       normalizedSizeBytes: conversion.normalizedSizeBytes,
       sha256: conversion.sha256,
+      quality,
     }
 
     setSlots((previous) => ({

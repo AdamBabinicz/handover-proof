@@ -140,6 +140,13 @@ export interface LocaleDictionary {
     conversionFailed: string
     metaAvifSize: string
     metaSha256: string
+    metaQuality: string
+    qualityOk: string
+    qualityWarningPrefix: string
+    qualityTooDark: string
+    qualityOverexposed: string
+    qualityBlurry: string
+    qualityMetrics: string
     videoTitle: string
     videoLead: string
     videoPrompt: string

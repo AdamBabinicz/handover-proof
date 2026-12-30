@@ -217,6 +217,13 @@ const en = {
     conversionFailed: 'AVIF conversion failed',
     metaAvifSize: 'AVIF size',
     metaSha256: 'SHA-256',
+    metaQuality: 'Quality check',
+    qualityOk: 'Lighting and focus OK',
+    qualityWarningPrefix: 'Consider retaking:',
+    qualityTooDark: 'too dark',
+    qualityOverexposed: 'overexposed',
+    qualityBlurry: 'soft focus / blurry',
+    qualityMetrics: 'Luma {luma}/255 · Sharpness {sharpness}',
     videoTitle: 'Walkaround video (optional)',
     videoLead:
       'A short slow pan around the car helps when a photo is ambiguous. The clip stays local in preview mode.',

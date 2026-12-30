@@ -94,6 +94,11 @@ export interface MediaAsset {
   conversion: ConversionState
   normalizedSizeBytes?: number | null
   sha256?: string | null
+  quality?: {
+    meanLuma: number
+    sharpness: number
+    issues: ('too-dark' | 'overexposed' | 'blurry')[]
+  } | null
 }
 
 export interface ReportHash {

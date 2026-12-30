@@ -218,6 +218,13 @@ const pl = {
     conversionFailed: 'Błąd konwersji do AVIF',
     metaAvifSize: 'Rozmiar AVIF',
     metaSha256: 'SHA-256',
+    metaQuality: 'Kontrola jakości',
+    qualityOk: 'Światło i ostrość OK',
+    qualityWarningPrefix: 'Rozważ powtórkę:',
+    qualityTooDark: 'za ciemne',
+    qualityOverexposed: 'prześwietlone',
+    qualityBlurry: 'nieostre / poruszone',
+    qualityMetrics: 'Jasność {luma}/255 · Ostrość {sharpness}',
     videoTitle: 'Wideo z obchodu (opcjonalnie)',
     videoLead:
       'Krótki, powolny obchód auta pomaga, gdy zdjęcie jest niejednoznaczne. Klip zostaje lokalnie w trybie podglądu.',

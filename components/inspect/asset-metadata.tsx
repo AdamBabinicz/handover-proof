@@ -1,5 +1,6 @@
-import { AlertCircle, Check, Info } from 'lucide-react'
+import { AlertCircle, Check, Info, TriangleAlert } from 'lucide-react'
 import { formatBytes, formatDimensions } from '@/lib/format'
+import { fmt } from '@/lib/i18n/format'
 import type { AvifConversionResult } from '@/lib/image-pipeline'
 import type { LocaleDictionary } from '@/lib/i18n/types'
 import type { MediaAsset } from '@/lib/types'
@@ -126,6 +127,43 @@ export function AssetMetadata({
             <p className="text-xs text-destructive">{conversion.errorMessage}</p>
           ) : null}
         </dd>
+        {asset.quality ? (
+          <>
+            <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              {dictionary.inspect.metaQuality}
+            </dt>
+            <dd className="space-y-1">
+              {asset.quality.issues.length === 0 ? (
+                <span className="inline-flex items-start gap-1.5 rounded-sm border border-border bg-muted px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-foreground">
+                  <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  <span>{dictionary.inspect.qualityOk}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-start gap-1.5 rounded-sm border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-mono text-[11px] text-amber-800 dark:text-amber-300">
+                  <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  <span>
+                    {dictionary.inspect.qualityWarningPrefix}{' '}
+                    {asset.quality.issues
+                      .map((issue) =>
+                        issue === 'too-dark'
+                          ? dictionary.inspect.qualityTooDark
+                          : issue === 'overexposed'
+                            ? dictionary.inspect.qualityOverexposed
+                            : dictionary.inspect.qualityBlurry,
+                      )
+                      .join(', ')}
+                  </span>
+                </span>
+              )}
+              <p className="font-mono text-[11px] text-muted-foreground">
+                {fmt(dictionary.inspect.qualityMetrics, {
+                  luma: String(asset.quality.meanLuma),
+                  sharpness: String(asset.quality.sharpness),
+                })}
+              </p>
+            </dd>
+          </>
+        ) : null}
       </dl>
     </div>
   )
