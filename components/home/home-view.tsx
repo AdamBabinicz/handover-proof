@@ -102,7 +102,7 @@ export function HomeView({
               {dictionary.home.samplesLead}
             </p>
           </div>
-          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground md:text-right">
+          <p className="text-balance font-mono text-xs uppercase tracking-wider text-muted-foreground md:max-w-md md:text-right">
             {dictionary.home.samplesNote}
           </p>
         </div>

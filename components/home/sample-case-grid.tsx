@@ -20,6 +20,7 @@ export function SampleCaseGrid({
     <ul className="mt-8 grid gap-5 md:grid-cols-3">
       {sampleCases.map((sampleCase) => {
         const copy = dictionary.cases[sampleCase.id]
+        const outcomeParts = copy.outcome.split(' \u00b7 ')
         const href = routePathWithQuery(locale, 'compare', {
           case: sampleCase.id,
         })
@@ -59,8 +60,15 @@ export function SampleCaseGrid({
                 {copy.summary}
               </p>
               <div className="mt-auto flex flex-col gap-2 pt-4">
-                <p className="text-balance font-mono text-xs tracking-wide text-muted-foreground">
-                  {copy.outcome}
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs tracking-wide text-muted-foreground">
+                  {outcomeParts.map((part, idx) => (
+                    <span key={part} className="whitespace-nowrap">
+                      {part}
+                      {idx < outcomeParts.length - 1 ? (
+                        <span aria-hidden="true" className="ml-2">{'\u00b7'}</span>
+                      ) : null}
+                    </span>
+                  ))}
                 </p>
                 <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-foreground">
                   {dictionary.common.openInCompare}

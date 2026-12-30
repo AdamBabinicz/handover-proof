@@ -180,7 +180,7 @@ const en = {
     honestyPoints: [
       'No live inference — findings come from a bundled sample set.',
       'No stored uploads — /api/convert-avif normalizes bytes in memory and returns AVIF + SHA-256.',
-      'No benchmark claims — the harness starts empty until real runs are recorded.',
+      'No VL benchmark claims — pixel-diff baseline is measured; live Nemotron VL runs await credentials.',
     ],
     honestyFootnote:
       'AVIF conversion, SHA-256 hashing and the deterministic pixel-diff baseline run for real. Live Nemotron 3.5 Super VL calls activate once NEBIUS_API_KEY is configured.',

@@ -12,16 +12,37 @@ Stack: **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS
 - **Real AVIF normalization (`POST /api/convert-avif`)**: validates uploaded image bytes (JPEG, PNG, WebP, HEIC/HEIF, AVIF up to 15 MB), EXIF auto-rotate, resize inside `1600px`, in-memory AVIF conversion via `sharp`, preserves already-compact AVIF bytes, and returns real `X-SHA256`, dimensions, and size headers (verified working on Vercel serverless).
 - **Privacy-first local session persistence (`lib/session-store.ts`)**: converted `.avif` `Blob` files and their real `SHA-256` hashes persist in browser **IndexedDB** across reloads/tab restarts until cleared. Users can download each `.avif` file individually or export a `handoverproof.session/v1` **JSON manifest**.
 - **Client-side SHA-256 integrity verifier (`components/report/integrity-verifier.tsx`)**: on `/report`, drop any saved `.avif` photo to compute its `SHA-256` digest via Web Crypto locally in the browser and compare against the active report, a loaded manifest JSON, or a pasted 64-char hash — instantly flagging even a 1-byte modification.
-- **Deterministic pixel-diff baseline (`lib/pixel-diff.ts` + `scripts/run-benchmark.ts`)**: measures exact RGBA change %, connected regions (iterative BFS), and runtime latency on the 3 bundled sample pairs into `lib/generated/sample-baseline.ts`.
+- **Interactive before/after inspector (`components/inspect/zone-compare-slider.tsx`)**: SVG clip-path **Before / After** slider and **Side by side** mode with optional finding overlays, zero inline styles, and responsive layout down to `360px`.
+- **Deterministic pixel-diff baseline (`lib/pixel-diff.ts` + `scripts/run-benchmark.ts`)**: measures exact RGBA change %, connected regions (iterative BFS), and runtime latency on the 3 bundled aligned `1152x864` demo pairs into `lib/generated/sample-baseline.ts`.
 - **Verified sample report digests (`lib/report.ts`)**: reports attach real 64-char `SHA-256` digests computed from `public/samples/*.avif` bytes (findings remain labeled preview data until live VL inference runs).
 - **Nebius Token Factory vision client (`lib/nebius-client.ts`, `POST /api/analyze`, `GET /api/status`)**: fail-closed server routes requiring `NEBIUS_API_KEY`, configurable regional `NEBIUS_BASE_URL` / `NEBIUS_MODEL_ID`, strict base64 data-URL validation, 30s timeout, JSON parsing with `STAGE` bounding-box clamping, and token-based cost calculation.
 - **Production hardening & SEO**: 6/6 Open Graph + Twitter Card metadata with `1200x630` `og-image.png`, brand-matched adaptive favicon suite (`icon.svg`, multi-size `favicon.ico`, `apple-icon.png`, `icon-192/512`, `manifest.webmanifest`), localized `robots.txt` + `sitemap.xml` (`hreflang` EN/PL), security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`, `COOP`, `HSTS`), zero inline `style` attributes in app UI, Polish orphan typography, and GitHub Actions CI.
-- **Automated verification**: **27 unit tests** (`node --test tests/*.test.ts`), **10 Playwright E2E tests** (`pnpm test:e2e`), and mobile PageSpeed Insights **100 / 100 / 100 / 100 + 2/2**.
+- **Automated verification**: **27 unit tests** (`node --test tests/*.test.ts`), **12 Playwright E2E tests** (`pnpm test:e2e`, incl. 360px mobile nav and 1-byte tamper detection), and mobile PageSpeed Insights **100 / 100 / 100 / 100 + 2/2** (baseline prior to enabling `next/image` AVIF/WebP optimization).
 
 ### Pending live credentials & field data
 - Live **NVIDIA Nemotron 3.5 Super VL** inference and the VL benchmark column await `NEBIUS_API_KEY` (plus confirming the exact model slug and regional `NEBIUS_BASE_URL` in the Token Factory catalog).
 - Run `pnpm benchmark:vl` once credentials are set to populate real latency, token usage, and cost measurements (`scripts/run-vl-benchmark.ts` fails closed without a key).
-- Replace the illustrative `public/samples/*.avif` placeholders with well-aligned real pickup/return car photos before final demo recording.
+- Bundled `public/samples/*.avif` assets are **generated aligned `1152x864` demo pairs** (explicitly labeled as preview pairs, not customer vehicles). Next benchmark upgrade: capture real phone-shot pickup/return pairs (sun/shadow, dust, old stone chips) for field evaluation.
+
+## Deterministic pixel-diff baseline
+
+Why a vision-language model is needed at all — measured on the 3 aligned `1152x864` demo pairs (`PIXEL_DIFF_THRESHOLD = 28`, full SHA-256 digests in `lib/generated/sample-baseline.ts`):
+
+| Sample case | Ground truth | Pixel diff % | Flagged regions | Latency |
+| --- | --- | ---: | ---: | ---: |
+| `front-bumper-scratch` | New scuff (lower-left) + grille dirt | 10.72% | 3 | 16.08 ms |
+| `door-panel-shadow-noise` | **Tree shadow only** (pre-existing chip, zero new damage) | **15.54%** | **20** | 13.67 ms |
+| `alloy-wheel-curb-mark` | Light rim scuff + tire dust | 4.35% | 9 | 8.61 ms |
+
+Average: **10.2%** changed pixels, **32** total regions, **12.8 ms/pair**, **$0.00** local compute. A raw pixel diff raises its loudest alarm (**15.54%**, **20 regions**) on a harmless moving shadow while flagging far smaller changes on real scuffs.
+
+## Production workflow (3-stage fleet loop)
+
+Target architecture for real rental agencies (intentionally kept out of the hackathon MVP database/auth scope until live Nemotron VL benchmarking is complete):
+
+1. **Fleet baseline (agency):** each vehicle stores its latest 6 `.avif` photos, `SHA-256` digests, and known marks. The accepted return state from customer A automatically becomes the baseline for customer B.
+2. **Pre-contract pickup check (renter):** the renter opens a one-time browser link (no app install), captures 6 photos, and checks parity against the fleet baseline *before* signing or driving away — catching missed marks from the previous rental.
+3. **Return comparison:** 6 return photos are compared against the signed pickup state to separate *new damage*, *pre-existing wear*, and *filtered noise* (shadows, reflections, dust).
 
 ## Commands
 

@@ -181,7 +181,7 @@ const pl = {
     honestyPoints: [
       'Brak wnioskowania na żywo — ustalenia pochodzą z dołączonego zestawu przykładowego.',
       'Brak trwałego zapisu plików — /api/convert-avif normalizuje bajty w pamięci i zwraca AVIF + SHA-256.',
-      'Brak deklarowanych wyników benchmarku — stanowisko startuje puste do czasu realnych pomiarów.',
+      'Brak deklarowanych wyników VL — baza różnicy pikseli jest zmierzona; pomiary Nemotron VL czekają na klucz.',
     ],
     honestyFootnote:
       'Konwersja AVIF, hashowanie SHA-256 oraz deterministyczna baza różnicy pikseli działają realnie. Wywołania Nemotron 3.5 Super VL włączą się po ustawieniu NEBIUS_API_KEY.',
