@@ -246,6 +246,8 @@ const en = {
     analyzeNotConfigured: 'Live analysis unavailable (HTTP 503).',
     analyzeFailed: 'Analysis request failed.',
     analyzeEmpty: 'The model returned no findings for this photo pair.',
+    analyzeInconclusiveTitle: 'Inconclusive — retake required',
+    analyzeInconclusiveDefault: 'The pair does not share enough clear visual detail to verify safely.',
     analyzeLatencyLabel: 'Latency',
     analyzeCostLabel: 'Est. cost',
     analyzeTokensLabel: 'Tokens',

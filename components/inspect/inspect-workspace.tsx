@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Download, Trash2 } from 'lucide-react'
+import { ArrowRight, Download, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { UploadZone, type PhotoSlot } from '@/components/inspect/upload-zone'
 import { ZoneCompareSlider } from '@/components/inspect/zone-compare-slider'
@@ -550,7 +550,20 @@ export function InspectWorkspace({
                 ) : null}
               </dl>
 
-              {activeAnalysis.data.findings.length === 0 ? (
+              {activeAnalysis.data.verdict === 'inconclusive' ? (
+                <div
+                  role="status"
+                  className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300"
+                >
+                  <p className="flex items-center gap-2 font-medium">
+                    <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
+                    <span>{dictionary.inspect.analyzeInconclusiveTitle}</span>
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed">
+                    {activeAnalysis.data.retakeReason || dictionary.inspect.analyzeInconclusiveDefault}
+                  </p>
+                </div>
+              ) : activeAnalysis.data.findings.length === 0 ? (
                 <p className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
                   {dictionary.inspect.analyzeEmpty}
                 </p>

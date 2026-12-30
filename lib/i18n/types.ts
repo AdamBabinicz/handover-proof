@@ -166,6 +166,8 @@ export interface LocaleDictionary {
     analyzeNotConfigured: string
     analyzeFailed: string
     analyzeEmpty: string
+    analyzeInconclusiveTitle: string
+    analyzeInconclusiveDefault: string
     analyzeLatencyLabel: string
     analyzeCostLabel: string
     analyzeTokensLabel: string

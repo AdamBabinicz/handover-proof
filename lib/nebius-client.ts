@@ -54,8 +54,18 @@ export interface NebiusTokenUsage {
   outputTokens: number
 }
 
+export type NebiusPairVerdict = 'comparable' | 'inconclusive'
+
+export interface NebiusParsedPayload {
+  verdict: NebiusPairVerdict
+  retakeReason: string | null
+  findings: NebiusFindingDraft[]
+}
+
 export interface NebiusComparisonResult {
   model: string
+  verdict: NebiusPairVerdict
+  retakeReason: string | null
   findings: NebiusFindingDraft[]
   usage: NebiusTokenUsage | null
   estimatedCostUsd: number | null
@@ -128,10 +138,10 @@ function stripJsonFence(text: string): string {
  * Strictly validates and normalizes the JSON findings returned by a VL model.
  * Malformed entries are dropped rather than leaking invalid boxes or severities.
  */
-export function parseVisionResponse(
+export function parseVisionPayload(
   rawContent: string,
   fallbackZoneId: SurfaceZoneId = 'front',
-): NebiusFindingDraft[] {
+): NebiusParsedPayload {
   let parsed: unknown
   try {
     parsed = JSON.parse(stripJsonFence(rawContent))
@@ -143,10 +153,25 @@ export function parseVisionResponse(
     )
   }
 
-  const list =
-    parsed && typeof parsed === 'object' && Array.isArray((parsed as { findings?: unknown }).findings)
-      ? (parsed as { findings: unknown[] }).findings
-      : null
+  if (!parsed || typeof parsed !== 'object') {
+    throw new NebiusClientError(
+      'invalid-response',
+      'Vision model JSON must be an object.',
+      502,
+    )
+  }
+
+  const root = parsed as { verdict?: unknown; retakeReason?: unknown; findings?: unknown }
+  if (root.verdict === 'inconclusive') {
+    const reason = typeof root.retakeReason === 'string' ? root.retakeReason.trim().slice(0, 400) : ''
+    return {
+      verdict: 'inconclusive',
+      retakeReason: reason || null,
+      findings: [],
+    }
+  }
+
+  const list = Array.isArray(root.findings) ? root.findings : null
 
   if (!list) {
     throw new NebiusClientError(
@@ -180,7 +205,18 @@ export function parseVisionResponse(
     results.push({ severity, zoneId, box, rationale })
   }
 
-  return results
+  return {
+    verdict: 'comparable',
+    retakeReason: null,
+    findings: results,
+  }
+}
+
+export function parseVisionResponse(
+  rawContent: string,
+  fallbackZoneId: SurfaceZoneId = 'front',
+): NebiusFindingDraft[] {
+  return parseVisionPayload(rawContent, fallbackZoneId).findings
 }
 
 function normalizeBaseUrl(raw: string): string {
@@ -192,7 +228,8 @@ function buildSystemPrompt(): string {
     'You are a neutral car-rental handover inspector comparing pickup (before) and return (after) photos.',
     'Ignore harmless lighting changes, shadows, sky reflections, camera angle shifts, and loose dust.',
     'Distinguish strictly between "new-damage" (absent at pickup, new at return), "pre-existing-wear" (present before or normal old wear), and "filtered-noise" (lighting/shadow/reflection/dirt).',
-    `Return ONLY valid JSON: {"findings":[{"severity":"new-damage|pre-existing-wear|filtered-noise","zoneId":"front|rear|left|right|wheels|windshield","box":{"x":0,"y":0,"width":100,"height":100},"rationale":"short neutral sentence"}]} using a ${STAGE.width}x${STAGE.height} coordinate space.`,
+    'Never guess when photos cannot be reliably compared (different vehicle side or corner, insufficient overlap, severe motion blur, heavy glare, or darkness). In that case return {"verdict":"inconclusive","retakeReason":"short neutral reason","findings":[]}.',
+    `Otherwise return ONLY valid JSON: {"verdict":"comparable","retakeReason":null,"findings":[{"severity":"new-damage|pre-existing-wear|filtered-noise","zoneId":"front|rear|left|right|wheels|windshield","box":{"x":0,"y":0,"width":100,"height":100},"rationale":"short neutral sentence"}]} using a ${STAGE.width}x${STAGE.height} coordinate space.`,
   ].join(' ')
 }
 
@@ -289,7 +326,7 @@ export function createNebiusClient(
         }
         const rawText = payload.choices?.[0]?.message?.content ?? ''
         const fallbackZone = input.zoneIds[0] ?? 'front'
-        const findings = parseVisionResponse(rawText, fallbackZone)
+        const parsedPayload = parseVisionPayload(rawText, fallbackZone)
         const usage: NebiusTokenUsage | null =
           typeof payload.usage?.prompt_tokens === 'number' &&
           typeof payload.usage?.completion_tokens === 'number'
@@ -301,7 +338,9 @@ export function createNebiusClient(
 
         return {
           model: payload.model ?? modelId,
-          findings,
+          verdict: parsedPayload.verdict,
+          retakeReason: parsedPayload.retakeReason,
+          findings: parsedPayload.findings,
           usage,
           estimatedCostUsd: estimateTokenFactoryCostUsd(usage),
           latencyMs: Math.round(performance.now() - started),

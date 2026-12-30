@@ -206,6 +206,8 @@ export interface LiveFindingDraft {
 
 export interface LiveAnalysisData {
   model: string
+  verdict?: 'comparable' | 'inconclusive'
+  retakeReason?: string | null
   findings: LiveFindingDraft[]
   usage: { inputTokens: number; outputTokens: number } | null
   estimatedCostUsd: number | null

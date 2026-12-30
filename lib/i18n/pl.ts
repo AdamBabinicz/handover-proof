@@ -248,6 +248,8 @@ const pl = {
     analyzeNotConfigured: 'Analiza na żywo niedostępna (HTTP 503).',
     analyzeFailed: 'Żądanie analizy nie powiodło się.',
     analyzeEmpty: 'Model nie zwrócił ustaleń dla tej pary zdjęć.',
+    analyzeInconclusiveTitle: 'Nie można zweryfikować — powtórz zdjęcie',
+    analyzeInconclusiveDefault: 'Para zdjęć nie ma wystarczającej jakości lub wspólnego kadru, aby bezpiecznie ocenić zmiany.',
     analyzeLatencyLabel: 'Opóźnienie',
     analyzeCostLabel: 'Szac. koszt',
     analyzeTokensLabel: 'Tokeny',

@@ -7,6 +7,7 @@ import {
   isNebiusConfigured,
   NEBIUS_MODEL_ID,
   NebiusClientError,
+  parseVisionPayload,
   parseVisionResponse,
 } from '../lib/nebius-client.ts'
 import { STAGE } from '../lib/stage.ts'
@@ -113,6 +114,8 @@ test('createNebiusClient calls Token Factory chat/completions and computes cost 
   assert.equal(seenUrl, 'https://api.tokenfactory.nebius.com/v1/chat/completions')
   assert.equal(seenAuth, 'Bearer nb-test-secret')
   assert.equal(seenBody.model, NEBIUS_MODEL_ID)
+  assert.equal(result.verdict, 'comparable')
+  assert.equal(result.retakeReason, null)
   assert.equal(result.findings.length, 1)
   assert.equal(result.usage?.inputTokens, 2000)
   assert.equal(result.estimatedCostUsd, estimateTokenFactoryCostUsd(result.usage))
@@ -150,4 +153,29 @@ test('createNebiusClient fails closed without API key and rejects upstream error
       }),
     (err: unknown) => err instanceof NebiusClientError && err.code === 'upstream-error' && err.status === 429,
   )
+})
+
+test('parseVisionPayload handles inconclusive verdict and drops speculative findings', () => {
+  const payload = parseVisionPayload(
+    JSON.stringify({
+      verdict: 'inconclusive',
+      retakeReason: 'Different vehicle corners and severe motion blur.',
+      findings: [
+        {
+          severity: 'new-damage',
+          zoneId: 'front',
+          box: { x: 10, y: 10, width: 50, height: 50 },
+          rationale: 'Should be discarded.',
+        },
+      ],
+    }),
+    'front',
+  )
+  assert.equal(payload.verdict, 'inconclusive')
+  assert.equal(payload.retakeReason, 'Different vehicle corners and severe motion blur.')
+  assert.deepEqual(payload.findings, [])
+
+  const comparable = parseVisionPayload(JSON.stringify({ findings: [] }), 'front')
+  assert.equal(comparable.verdict, 'comparable')
+  assert.equal(comparable.retakeReason, null)
 })
