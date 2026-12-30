@@ -21,6 +21,7 @@ export function SampleCaseGrid({
       {sampleCases.map((sampleCase) => {
         const copy = dictionary.cases[sampleCase.id]
         const outcomeParts = copy.outcome.split(' \u00b7 ')
+        const thumbSrc = sampleCase.after.src.replace('/samples/', '/samples/thumbs/')
         const href = routePathWithQuery(locale, 'compare', {
           case: sampleCase.id,
         })
@@ -30,10 +31,10 @@ export function SampleCaseGrid({
             className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-foreground/40 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
           >
             <Image
-              src={sampleCase.after.src}
+              src={thumbSrc}
               alt={copy.alt}
-              width={sampleCase.after.width}
-              height={sampleCase.after.height}
+              width={720}
+              height={540}
               sizes="(min-width: 1152px) 360px, (min-width: 768px) calc((100vw - 5.5rem) / 3), calc(100vw - 2rem)"
               className="aspect-[4/3] w-full object-cover"
             />

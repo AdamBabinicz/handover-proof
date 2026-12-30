@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { usePathname } from 'next/navigation'
 import type { Locale } from '@/lib/i18n/registry'
 import { parsePathname, routePath, ROUTE_ORDER } from '@/lib/i18n/routes'
 import type { LocaleDictionary } from '@/lib/i18n/types'
 import { cn } from '@/lib/utils'
 import { BrandMark } from './brand-mark'
-import { LocaleSwitcher } from './locale-switcher'
+import { LocaleSwitcher, LocaleSwitcherFallback } from './locale-switcher'
 import { ThemeToggle } from './theme-toggle'
 
 export function SiteHeader({
@@ -39,7 +40,9 @@ export function SiteHeader({
         </Link>
 
         <div className="order-2 ml-auto flex items-center gap-1.5 md:order-3 md:ml-2">
-          <LocaleSwitcher locale={locale} dictionary={dictionary} />
+          <Suspense fallback={<LocaleSwitcherFallback locale={locale} dictionary={dictionary} />}>
+            <LocaleSwitcher locale={locale} dictionary={dictionary} />
+          </Suspense>
           <ThemeToggle dictionary={dictionary} />
         </div>
 

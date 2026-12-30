@@ -2,14 +2,10 @@ import type { Metadata, Viewport } from 'next'
 import { cookies } from 'next/headers'
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 import { notFound } from 'next/navigation'
-import { Suspense } from 'react'
 import {
   SiteFooter,
 } from '@/components/layout/site-footer'
-import {
-  SiteHeader,
-  SiteHeaderFallback,
-} from '@/components/layout/site-header'
+import { SiteHeader } from '@/components/layout/site-header'
 import {
   getDictionary,
   isLocale,
@@ -133,9 +129,7 @@ export default async function LocaleLayout({
           {dictionary.common.skipToContent}
         </a>
         <div className="flex min-h-dvh flex-col">
-          <Suspense fallback={<SiteHeaderFallback />}>
-            <SiteHeader locale={locale} dictionary={dictionary} />
-          </Suspense>
+          <SiteHeader locale={locale} dictionary={dictionary} />
           <main id="main" className="flex-1">
             {children}
           </main>
