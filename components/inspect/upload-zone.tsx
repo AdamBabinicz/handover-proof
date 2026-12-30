@@ -131,7 +131,7 @@ export function UploadZone({
                 ? dictionary.inspect.dropActive
                 : dictionary.inspect.dropPrompt}
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span className="text-balance font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {dictionary.inspect.acceptedHint}
             </span>
           </>

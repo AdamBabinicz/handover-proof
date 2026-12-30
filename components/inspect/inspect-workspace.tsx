@@ -377,7 +377,7 @@ export function InspectWorkspace({
         <div
           role="group"
           aria-labelledby="zone-selector-label"
-          className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 md:grid md:grid-cols-3 md:overflow-visible"
         >
           {zones.map((zone) => {
             const count = zoneCount(zone.id)

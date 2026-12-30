@@ -202,7 +202,7 @@ export function ReportDocument({
         <div className="mt-3 overflow-hidden rounded-md border border-border">
           <div
             aria-hidden="true"
-            className="hidden gap-3 bg-muted px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[12rem_minmax(0,1fr)_9rem_7rem]"
+            className="hidden gap-3 bg-muted px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem]"
           >
             <span>{dictionary.report.columnClass}</span>
             <span>{dictionary.report.columnFinding}</span>
@@ -213,7 +213,7 @@ export function ReportDocument({
             {report.findings.map((finding) => (
               <li
                 key={finding.id}
-                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_9rem_7rem] md:items-start md:gap-3"
+                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3"
               >
                 <div>
                   <SeverityPill

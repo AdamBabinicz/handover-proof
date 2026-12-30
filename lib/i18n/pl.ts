@@ -388,7 +388,7 @@ const pl = {
     statusEndpointLabel: 'Punkt końcowy Token Factory',
     statusRunsLabel: 'Zapisane przebiegi',
     statusRunsValue: '1 baza (0 VL)',
-    naiveDiffSummary: '{pct}% śr. zmian · {regions} regionów',
+    naiveDiffSummary: '{pct}% śr. zmian · regiony: {regions}',
     naiveLatencyValue: '{ms} ms / parę',
     naiveCostValue: '0,00 USD (lokalnie)',
     baselineTableTitle: 'Zmierzona baza naiwnej różnicy pikseli (próbki)',

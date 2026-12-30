@@ -253,7 +253,6 @@ export function CompareStage({
             className="fill-transparent"
             pointerEvents="all"
           />
-          {boxes}
           <line
             x1={dividerX}
             y1="0"
@@ -270,6 +269,7 @@ export function CompareStage({
             className="stroke-foreground"
             strokeWidth={2.5}
           />
+          {boxes}
           <circle
             cx={dividerX}
             cy={STAGE_CENTER_Y}
