@@ -56,8 +56,8 @@ function recordFor(
 }
 
 /**
- * Build the report structure for a bundled sample case. Timestamps and hashes
- * stay null on purpose — the preview never invents evidence metadata.
+ * Build the report structure for a bundled sample case. Hashes are real SHA-256
+ * digests from SAMPLE_BASELINE; timestamps stay null so no evidence metadata is invented.
  */
 export function buildSampleReport(sampleCase: SampleCase): HandoverReport {
   return {

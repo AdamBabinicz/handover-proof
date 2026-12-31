@@ -222,11 +222,24 @@ export function InspectWorkspace({
     ) {
       void fetch(conversion.href)
         .then((res) => (res.ok ? res.blob() : null))
-        .then((blob) => {
+        .then(async (blob) => {
           if (!blob || uploadSeqRef.current[key] !== seq) return
+          let finalAsset = updatedAsset
+          if (!finalAsset.quality) {
+            const fallbackQuality = await assessImageQualityBlob(blob)
+            if (uploadSeqRef.current[key] !== seq) return
+            if (fallbackQuality) {
+              finalAsset = { ...updatedAsset, quality: fallbackQuality }
+              setSlots((previous) => {
+                const current = previous[key]
+                if (!current) return previous
+                return { ...previous, [key]: { ...current, asset: finalAsset } }
+              })
+            }
+          }
           return saveStoredSlot({
             key,
-            asset: updatedAsset,
+            asset: finalAsset,
             blob,
             savedAt: new Date().toISOString(),
           })
