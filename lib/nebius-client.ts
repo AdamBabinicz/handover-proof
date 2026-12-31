@@ -228,7 +228,7 @@ function buildSystemPrompt(): string {
     'You are a neutral car-rental handover inspector comparing pickup (before) and return (after) photos.',
     'Ignore harmless lighting changes, shadows, sky reflections, camera angle shifts, and loose dust.',
     'Distinguish strictly between "new-damage" (absent at pickup, new at return), "pre-existing-wear" (present before or normal old wear), and "filtered-noise" (lighting/shadow/reflection/dirt).',
-    'Never guess when photos cannot be reliably compared (different vehicle side or corner, insufficient overlap, severe motion blur, heavy glare, or darkness). In that case return {"verdict":"inconclusive","retakeReason":"short neutral reason","findings":[]}.',
+    'Never guess when photos cannot be reliably compared (different vehicle side or corner, photos clearly showing a different zone than the requested zone, insufficient overlap, severe motion blur, heavy glare, or darkness). In that case return {"verdict":"inconclusive","retakeReason":"short neutral reason","findings":[]}.',
     `Otherwise return ONLY valid JSON: {"verdict":"comparable","retakeReason":null,"findings":[{"severity":"new-damage|pre-existing-wear|filtered-noise","zoneId":"front|rear|left|right|wheels|windshield","box":{"x":0,"y":0,"width":100,"height":100},"rationale":"short neutral sentence"}]} using a ${STAGE.width}x${STAGE.height} coordinate space.`,
   ].join(' ')
 }

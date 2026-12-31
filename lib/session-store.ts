@@ -31,6 +31,7 @@ export interface SessionManifestEntry {
   normalizedSizeBytes: number | null
   sha256: string | null
   conversion: MediaAsset['conversion']
+  quality?: MediaAsset['quality']
 }
 
 export interface SessionManifest {
@@ -78,6 +79,7 @@ export function buildSessionManifest(input: {
     normalizedSizeBytes: asset.normalizedSizeBytes ?? null,
     sha256: asset.sha256 ?? null,
     conversion: asset.conversion,
+    ...(asset.quality ? { quality: asset.quality } : {}),
   }))
 
   return {
