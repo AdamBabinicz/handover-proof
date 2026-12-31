@@ -266,6 +266,12 @@ export interface LocaleDictionary {
     verifyLoadManifest: string
     verifySourceManual: string
     verifySourceReport: string
+    verifySourceSession: string
+    verifyUseSession: string
+    verifyUseReport: string
+    verifyMatchedRecord: string
+    verifyBatchSummaryOk: string
+    verifyBatchSummaryMismatch: string
     verifyHashInvalid: string
     verifyInvalidManifest: string
     verifyNoExpected: string

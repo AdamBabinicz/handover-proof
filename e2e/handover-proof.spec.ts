@@ -302,3 +302,36 @@ test('serves camera=(self) policy and opens camera capture dialog cleanly', asyn
   await imageInputs.nth(0).setInputFiles('public/samples/bumper-before.avif')
   await expect(page.getByText('Pickup guide')).toBeVisible()
 })
+
+test('batch-verifies multiple files and switches to saved IndexedDB session digests on /en/report', async ({ page }) => {
+  const original = await readFile('public/samples/bumper-before.avif')
+  const tampered = Buffer.from(original)
+  tampered[tampered.length - 1] ^= 0xff
+
+  await page.goto('/en/inspect')
+  const imageInputs = page.locator('input[type="file"][accept*="image"]')
+  await imageInputs.nth(0).setInputFiles('public/samples/bumper-before.avif')
+  await expect(page.getByText('Pickup guide')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Download manifest (JSON)' })).toBeEnabled()
+
+  await page.goto('/en/report?case=door-panel-shadow-noise')
+  const useSessionBtn = page.getByRole('button', { name: /Use local session \(1\)/i })
+  await expect(useSessionBtn).toBeVisible()
+  await useSessionBtn.click()
+  await expect(page.getByText(/Using local session digests \(1\)/i)).toBeVisible()
+
+  const verifierInput = page.locator('#verify-target-file')
+  await verifierInput.setInputFiles([
+    { name: 'uploaded-copy.avif', mimeType: 'image/avif', buffer: original },
+    { name: 'tampered-copy.avif', mimeType: 'image/avif', buffer: tampered },
+  ])
+
+  const summary = page.locator('[aria-labelledby="integrity-verifier-title"]').getByRole('alert')
+  await expect(summary).toContainText(/1 of 2 files verified/i)
+  await expect(summary).toContainText('uploaded-copy.avif')
+  await expect(summary).toContainText('tampered-copy.avif')
+  await expect(summary).toContainText('front-pickup-')
+
+  await page.getByRole('button', { name: 'Back to report' }).click()
+  await expect(page.getByText(/Using active report digests/i)).toBeVisible()
+})
