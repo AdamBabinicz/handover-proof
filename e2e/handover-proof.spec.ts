@@ -270,3 +270,35 @@ test('keeps all navigation links inside 360x800 mobile viewport with no horizont
     }
   }
 })
+
+test('serves camera=(self) policy and opens camera capture dialog cleanly', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const res = await page.goto('/pl/inspekcja')
+  const policy = res?.headers()['permissions-policy'] ?? ''
+  expect(policy).toContain('camera=(self)')
+  expect(policy).toContain('microphone=()')
+  expect(policy).toContain('geolocation=()')
+
+  await page.goto('/en/inspect')
+  const openButtons = page.getByRole('button', { name: 'Open camera' })
+  await expect(openButtons).toHaveCount(2)
+  await expect(page.getByText('Pickup guide')).toHaveCount(0)
+
+  await openButtons.first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: 'Camera capture' })).toBeVisible()
+  await expect(page.locator('header [style], main [style], footer [style]')).toHaveCount(0)
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }))
+  expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth)
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+
+  const imageInputs = page.locator('input[type="file"][accept*="image"]')
+  await imageInputs.nth(0).setInputFiles('public/samples/bumper-before.avif')
+  await expect(page.getByText('Pickup guide')).toBeVisible()
+})
