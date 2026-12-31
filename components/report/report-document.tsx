@@ -50,7 +50,7 @@ function RecordBlock({
           {sideCopy.short}
         </span>
       </h3>
-      <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)] print:mt-2 print:gap-y-1 print:text-xs">
+      <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)] print:mt-2 print:grid-cols-[6.5rem_minmax(0,1fr)] print:gap-x-3 print:gap-y-0.5 print:text-xs">
         <MetaRow
           label={dictionary.report.recordReference}
           value={record.reference}
@@ -76,14 +76,14 @@ function RecordBlock({
         <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
           {dictionary.report.recordHashes}
         </p>
-        <ul className="mt-2 flex flex-col gap-1.5">
+        <ul className="mt-2 flex flex-col gap-1.5 print:mt-1.5 print:gap-1">
           {record.hashes.map((hash) => {
             const verified = Boolean(hash.value)
             return (
               <li
                 key={hash.id}
                 className={cn(
-                  'rounded-sm border bg-card px-2 py-1.5 font-mono text-xs print:py-1 print:text-[10px] print:leading-snug',
+                  'rounded-sm border bg-card px-2 py-1.5 font-mono text-xs print:px-2 print:py-1 print:text-[9.5px] print:leading-tight',
                   verified ? 'border-border' : 'border-dashed border-border',
                 )}
               >
@@ -173,7 +173,7 @@ export function ReportDocument({
         </h3>
         <div className="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3">
           {SEVERITY_ORDER.map((severity) => (
-            <div key={severity} className="bg-background px-4 py-3 print:py-2">
+            <div key={severity} className="bg-background px-4 py-3 print:py-1.5">
               <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 <span
                   aria-hidden="true"
@@ -184,7 +184,7 @@ export function ReportDocument({
                 />
                 {dictionary.status[severity].label}
               </p>
-              <p className="mt-1 font-mono text-2xl font-semibold">
+              <p className="mt-1 font-mono text-2xl font-semibold print:mt-0.5 print:text-xl">
                 {report.summary[severity]}
               </p>
             </div>
@@ -202,7 +202,7 @@ export function ReportDocument({
         <div className="mt-3 overflow-hidden rounded-md border border-border">
           <div
             aria-hidden="true"
-            className="hidden gap-3 bg-muted px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem]"
+            className="hidden gap-3 bg-muted px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] print:grid print:grid-cols-[9.5rem_minmax(0,1fr)_8rem_5rem] print:gap-2 print:py-1.5 print:text-[10px]"
           >
             <span>{dictionary.report.columnClass}</span>
             <span>{dictionary.report.columnFinding}</span>
@@ -213,7 +213,7 @@ export function ReportDocument({
             {report.findings.map((finding) => (
               <li
                 key={finding.id}
-                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3 print:break-inside-avoid print:py-2"
+                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3 print:break-inside-avoid print:grid-cols-[9.5rem_minmax(0,1fr)_8rem_5rem] print:items-start print:gap-2 print:py-1.5"
               >
                 <div>
                   <SeverityPill

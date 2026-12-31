@@ -48,7 +48,7 @@ export function ReportView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:p-0">
       <div className="print:hidden">
         <PageHeading
           eyebrow={dictionary.report.eyebrow}
