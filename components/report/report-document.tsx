@@ -42,7 +42,7 @@ function RecordBlock({
   return (
     <section
       aria-label={fmt(dictionary.report.recordTitle, { side: sideCopy.label })}
-      className="rounded-md border border-border bg-background p-4"
+      className="rounded-md border border-border bg-background p-4 print:break-inside-avoid print:p-3"
     >
       <h3 className="flex items-center justify-between gap-2 text-sm font-semibold">
         <span>{fmt(dictionary.report.recordTitle, { side: sideCopy.label })}</span>
@@ -50,7 +50,7 @@ function RecordBlock({
           {sideCopy.short}
         </span>
       </h3>
-      <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)] print:mt-2 print:gap-y-1 print:text-xs">
         <MetaRow
           label={dictionary.report.recordReference}
           value={record.reference}
@@ -72,7 +72,7 @@ function RecordBlock({
           mono
         />
       </dl>
-      <div className="mt-4 border-t border-border pt-3">
+      <div className="mt-4 border-t border-border pt-3 print:mt-2.5 print:pt-2">
         <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
           {dictionary.report.recordHashes}
         </p>
@@ -83,7 +83,7 @@ function RecordBlock({
               <li
                 key={hash.id}
                 className={cn(
-                  'rounded-sm border bg-card px-2 py-1.5 font-mono text-xs',
+                  'rounded-sm border bg-card px-2 py-1.5 font-mono text-xs print:py-1 print:text-[10px] print:leading-snug',
                   verified ? 'border-border' : 'border-dashed border-border',
                 )}
               >
@@ -104,7 +104,7 @@ function RecordBlock({
             )
           })}
         </ul>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground print:mt-1.5 print:text-[10px] print:leading-snug">
           {dictionary.report.hashesHint}
         </p>
       </div>
@@ -123,7 +123,7 @@ export function ReportDocument({
 
   return (
     <article className="mx-auto w-full max-w-4xl rounded-lg border border-border bg-card p-5 shadow-sm sm:p-8 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
-      <header className="flex flex-col gap-5 border-b-2 border-foreground pb-5 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-5 border-b-2 border-foreground pb-5 sm:flex-row sm:items-start sm:justify-between print:gap-3 print:pb-3">
         <div className="flex items-start gap-3">
           <BrandMark className="size-9 shrink-0" />
           <div>
@@ -159,12 +159,12 @@ export function ReportDocument({
         </div>
       </header>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 print:mt-3.5 print:gap-3">
         <RecordBlock record={report.pickup} dictionary={dictionary} />
         <RecordBlock record={report.return} dictionary={dictionary} />
       </div>
 
-      <section aria-labelledby="report-summary-title" className="mt-6">
+      <section aria-labelledby="report-summary-title" className="mt-6 print:mt-3.5 print:break-inside-avoid">
         <h3
           id="report-summary-title"
           className="text-sm font-semibold tracking-tight"
@@ -173,7 +173,7 @@ export function ReportDocument({
         </h3>
         <div className="mt-3 grid grid-cols-1 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3">
           {SEVERITY_ORDER.map((severity) => (
-            <div key={severity} className="bg-background px-4 py-3">
+            <div key={severity} className="bg-background px-4 py-3 print:py-2">
               <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 <span
                   aria-hidden="true"
@@ -192,7 +192,7 @@ export function ReportDocument({
         </div>
       </section>
 
-      <section aria-labelledby="report-findings-title" className="mt-6">
+      <section aria-labelledby="report-findings-title" className="mt-6 print:mt-3.5">
         <h3
           id="report-findings-title"
           className="text-sm font-semibold tracking-tight"
@@ -213,7 +213,7 @@ export function ReportDocument({
             {report.findings.map((finding) => (
               <li
                 key={finding.id}
-                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3"
+                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3 print:break-inside-avoid print:py-2"
               >
                 <div>
                   <SeverityPill
@@ -228,7 +228,7 @@ export function ReportDocument({
                     </span>
                     {dictionary.findings[finding.code].title}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground print:text-xs print:leading-snug">
                     {dictionary.findings[finding.code].note}
                   </p>
                 </div>
@@ -246,7 +246,7 @@ export function ReportDocument({
 
       <section
         aria-labelledby="report-attestation-title"
-        className="mt-6 rounded-md border border-border bg-background p-4 sm:p-5"
+        className="mt-6 rounded-md border border-border bg-background p-4 sm:p-5 print:mt-3.5 print:break-inside-avoid print:p-3"
       >
         <h3
           id="report-attestation-title"
@@ -254,16 +254,16 @@ export function ReportDocument({
         >
           {dictionary.report.attestationTitle}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground print:mt-1.5 print:text-xs print:leading-snug">
           {dictionary.report.attestationBody}
         </p>
-        <div className="mt-7 grid break-inside-avoid gap-6 sm:grid-cols-2">
+        <div className="mt-7 grid break-inside-avoid gap-6 sm:grid-cols-2 print:mt-4 print:gap-4">
           {[
             dictionary.report.signaturePickup,
             dictionary.report.signatureReturn,
           ].map((label) => (
             <div key={label}>
-              <div aria-hidden="true" className="h-9 border-b border-foreground" />
+              <div aria-hidden="true" className="h-9 border-b border-foreground print:h-6" />
               <p className="mt-2 text-sm font-medium">{label}</p>
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 {dictionary.report.signatureLine}
@@ -273,7 +273,7 @@ export function ReportDocument({
         </div>
       </section>
 
-      <footer className="mt-6 border-t border-border pt-4 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-muted-foreground">
+      <footer className="mt-6 border-t border-border pt-4 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-muted-foreground print:mt-3.5 print:pt-2.5 print:text-[10px]">
         {dictionary.report.documentFooter}
       </footer>
     </article>
