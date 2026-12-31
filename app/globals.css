@@ -92,6 +92,11 @@
   ::selection {
     @apply bg-foreground text-background;
   }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }
 
 /* The evidence report is printed as a light document regardless of theme. */
