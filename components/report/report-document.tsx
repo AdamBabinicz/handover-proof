@@ -202,7 +202,7 @@ export function ReportDocument({
         <div className="mt-3 overflow-hidden rounded-md border border-border">
           <div
             aria-hidden="true"
-            className="hidden gap-3 bg-muted px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] print:grid print:grid-cols-[9.5rem_minmax(0,1fr)_8rem_5rem] print:gap-2 print:py-1.5 print:text-[10px]"
+            className="hidden gap-3 bg-muted px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground md:grid md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] print:grid print:grid-cols-[10.5rem_minmax(0,1fr)_7.25rem_5.5rem] print:gap-2 print:py-1.5 print:text-[10px]"
           >
             <span>{dictionary.report.columnClass}</span>
             <span>{dictionary.report.columnFinding}</span>
@@ -213,12 +213,13 @@ export function ReportDocument({
             {report.findings.map((finding) => (
               <li
                 key={finding.id}
-                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3 print:break-inside-avoid print:grid-cols-[9.5rem_minmax(0,1fr)_8rem_5rem] print:items-start print:gap-2 print:py-1.5"
+                className="grid gap-2 border-t border-border px-3 py-3 first:border-t-0 md:grid-cols-[12rem_minmax(0,1fr)_11.5rem_7rem] md:items-start md:gap-3 print:break-inside-avoid print:grid-cols-[10.5rem_minmax(0,1fr)_7.25rem_5.5rem] print:items-start print:gap-2 print:py-1.5"
               >
                 <div>
                   <SeverityPill
                     severity={finding.severity}
                     label={dictionary.status[finding.severity].label}
+                    className="print:px-1.5 print:py-0.5 print:text-[10px] print:tracking-wide"
                   />
                 </div>
                 <div>
