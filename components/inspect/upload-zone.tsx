@@ -1,8 +1,9 @@
 'use client'
 
-import { Download, ImagePlus, TriangleAlert, Upload, X } from 'lucide-react'
+import { Camera, Download, ImagePlus, TriangleAlert, Upload, X } from 'lucide-react'
 import { useState, type DragEvent } from 'react'
 import { AssetMetadata } from '@/components/inspect/asset-metadata'
+import { CameraCapture } from '@/components/inspect/camera-capture'
 import { ActionButton } from '@/components/shared/action'
 import { formatBytes } from '@/lib/format'
 import { avifDownloadName } from '@/lib/session-store'
@@ -27,6 +28,7 @@ export function UploadZone({
   dictionary,
   slot,
   error,
+  overlayUrl,
   onFile,
   onClear,
 }: {
@@ -36,10 +38,12 @@ export function UploadZone({
   dictionary: LocaleDictionary
   slot: PhotoSlot | undefined
   error: string | undefined
+  overlayUrl?: string | null
   onFile: (file: File) => void
   onClear: () => void
 }) {
   const [dragActive, setDragActive] = useState(false)
+  const [cameraOpen, setCameraOpen] = useState(false)
   const inputId = `upload-${zoneId}-${side}`
   const sideCopy = dictionary.sides[side]
 
@@ -137,6 +141,34 @@ export function UploadZone({
           </>
         )}
       </label>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <ActionButton
+          type="button"
+          variant="secondary"
+          onClick={() => setCameraOpen(true)}
+          className="px-3"
+        >
+          <Camera aria-hidden="true" className="size-4" />
+          {dictionary.inspect.cameraOpen}
+        </ActionButton>
+        {overlayUrl && side === 'return' ? (
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            {dictionary.inspect.cameraOverlayLabel}
+          </span>
+        ) : null}
+      </div>
+
+      {cameraOpen ? (
+        <CameraCapture
+          zoneLabel={zoneLabel}
+          sideLabel={sideCopy.label}
+          overlayUrl={overlayUrl}
+          dictionary={dictionary}
+          onCapture={onFile}
+          onClose={() => setCameraOpen(false)}
+        />
+      ) : null}
 
       {error ? (
         <p

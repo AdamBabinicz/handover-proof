@@ -168,6 +168,16 @@ export interface LocaleDictionary {
     analyzeEmpty: string
     analyzeInconclusiveTitle: string
     analyzeInconclusiveDefault: string
+    cameraOpen: string
+    cameraTitle: string
+    cameraClose: string
+    cameraShutter: string
+    cameraStarting: string
+    cameraUnavailable: string
+    cameraDenied: string
+    cameraOverlayLabel: string
+    cameraOverlayHint: string
+    cameraOverlayOff: string
     analyzeLatencyLabel: string
     analyzeCostLabel: string
     analyzeTokensLabel: string

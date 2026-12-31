@@ -463,6 +463,7 @@ export function InspectWorkspace({
                 dictionary={dictionary}
                 slot={slots[key]}
                 error={errors[key]}
+                overlayUrl={side === 'return' ? activePickup?.previewUrl ?? null : null}
                 onFile={(file) => handlePhoto(activeZone.id, side, file)}
                 onClear={() => clearPhoto(activeZone.id, side)}
               />
