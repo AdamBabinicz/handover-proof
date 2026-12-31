@@ -2,7 +2,7 @@
 
 Neutral, tamper-evident car rental handover inspector (pickup vs. return) built for renters protecting deposits and small rental agencies.
 
-**Live preview:** https://handover-proof-flax.vercel.app
+**Live preview (EN for judging):** https://handover-proof-flax.vercel.app/en (PL: /pl)
 
 Stack: **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **sharp** (AVIF + SHA-256), browser **IndexedDB** + **Web Crypto**, **Playwright**, and an OpenAI-compatible **Nebius Token Factory** vision client targeting **NVIDIA Nemotron 3.5 Super VL**.
 
@@ -12,13 +12,14 @@ Stack: **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS
 - **Real AVIF normalization (`POST /api/convert-avif`)**: validates uploaded image bytes (JPEG, PNG, WebP, HEIC/HEIF, AVIF up to 15 MB), EXIF auto-rotate, resize inside `1600px`, in-memory AVIF conversion via `sharp`, preserves already-compact AVIF bytes, and returns real `X-SHA256`, dimensions, and size headers (verified working on Vercel serverless).
 - **Privacy-first local session persistence (`lib/session-store.ts`)**: converted `.avif` `Blob` files and their real `SHA-256` hashes persist in browser **IndexedDB** across reloads/tab restarts until cleared. Users can download each `.avif` file individually or export a `handoverproof.session/v1` **JSON manifest**.
 - **Client-side SHA-256 integrity verifier (`components/report/integrity-verifier.tsx`)**: on `/report`, drop any saved `.avif` photo to compute its `SHA-256` digest via Web Crypto locally in the browser and compare against the active report, a loaded manifest JSON, or a pasted 64-char hash — instantly flagging even a 1-byte modification.
-- **Local image quality gate (`lib/image-quality.ts`)**: non-blocking browser `<canvas>` check computes real luminance (`0-255`) and Laplacian-variance sharpness on uploaded photos, warning about dark, overexposed, or blurry frames before analysis (persisted in IndexedDB).
+- **Local image quality gate (`lib/image-quality.ts`)**: non-blocking browser `<canvas>` check computes real luminance (`0-255`) and Laplacian-variance sharpness on uploaded photos, warning about dark, overexposed, or blurry frames before analysis (with normalized AVIF fallback for HEIC/HEIF; persisted in IndexedDB).
+- **Pickup ghost overlay camera (`components/inspect/camera-capture.tsx`)**: optional rear-camera capture (`facingMode: 'environment'`, `Permissions-Policy: camera=(self)`) displaying the `pickup` shot as a faint alignment guide while capturing `return`, with stepped Tailwind opacity controls (`0% / 25% / 40% / 60%`, zero inline styles) and file-upload fallback.
 - **Interactive before/after inspector (`components/inspect/zone-compare-slider.tsx`)**: SVG clip-path **Before / After** slider and **Side by side** mode with optional finding overlays, zero inline styles, and responsive layout down to `360px`.
 - **Deterministic pixel-diff baseline (`lib/pixel-diff.ts` + `scripts/run-benchmark.ts`)**: measures exact RGBA change %, connected regions (iterative BFS), and runtime latency on the 3 bundled aligned `1152x864` demo pairs into `lib/generated/sample-baseline.ts`.
 - **Verified sample report digests (`lib/report.ts`)**: reports attach real 64-char `SHA-256` digests computed from `public/samples/*.avif` bytes (findings remain labeled preview data until live VL inference runs).
-- **Nebius Token Factory vision client (`lib/nebius-client.ts`, `POST /api/analyze`, `GET /api/status`)**: fail-closed server routes requiring `NEBIUS_API_KEY`, configurable regional `NEBIUS_BASE_URL` / `NEBIUS_MODEL_ID`, strict base64 data-URL validation, 30s timeout, JSON parsing with `STAGE` bounding-box clamping, token-based cost calculation, and an honest pair-level `inconclusive` verdict (`retakeReason`, `findings: []`) when angles, framing, darkness, or blur prevent reliable comparison.
+- **Nebius Token Factory vision client (`lib/nebius-client.ts`, `POST /api/analyze`, `GET /api/status`)**: fail-closed server routes requiring `NEBIUS_API_KEY`, configurable regional `NEBIUS_BASE_URL` / `NEBIUS_MODEL_ID`, strict base64 data-URL validation (`2 MB` per image cap with HTTP `413`), server-side SHA-256 verification against decoded bytes, 30s timeout, JSON parsing with `STAGE` bounding-box clamping, token-based cost calculation, and an honest pair-level `inconclusive` verdict (`retakeReason`, `findings: []`; recorded in `scripts/run-vl-benchmark.ts`) when angles, framing, darkness, or blur prevent reliable comparison.
 - **Production hardening & SEO**: 6/6 Open Graph + Twitter Card metadata with `1200x630` `og-image.png`, brand-matched adaptive favicon suite (`icon.svg`, multi-size `favicon.ico`, `apple-icon.png`, `icon-192/512`, `manifest.webmanifest`), localized `robots.txt` + `sitemap.xml` (`hreflang` EN/PL), security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`, `COOP`, `HSTS`), zero inline `style` attributes in app UI, Polish orphan typography, and GitHub Actions CI.
-- **Automated verification**: **33 unit tests** (`node --test tests/*.test.ts`), **12 Playwright E2E tests** (`pnpm test:e2e`, incl. 360px mobile nav and 1-byte tamper detection), and mobile PageSpeed Insights **100 / 100 / 100 / 100 + 2/2** (verified with `CLS 0`, `1.4s` FCP/LCP after SSR header fix and static `720x540` AVIF card thumbs; raw `public/samples/*.avif` SHA-256 digests untouched).
+- **Automated verification**: **33 unit tests** (`node --test tests/*.test.ts`), **13 Playwright E2E tests** (`pnpm test:e2e`, incl. 360px mobile nav, `camera=(self)` dialog, and 1-byte tamper detection), and mobile PageSpeed Insights **100 / 100 / 100 / 100 + 2/2** (verified with `CLS 0`, `1.4s` FCP/LCP after SSR header fix and static `720x540` AVIF card thumbs; raw `public/samples/*.avif` SHA-256 digests untouched).
 
 ### Pending live credentials & field data
 - Live **NVIDIA Nemotron 3.5 Super VL** inference and the VL benchmark column await `NEBIUS_API_KEY` (plus confirming the exact model slug and regional `NEBIUS_BASE_URL` in the Token Factory catalog).
@@ -39,7 +40,7 @@ Average: **10.2%** changed pixels, **32** total regions, **12.8 ms/pair**, **$0.
 
 ## Production workflow (3-stage fleet loop)
 
-Target architecture for real rental agencies (intentionally kept out of the hackathon MVP database/auth scope until live Nemotron VL benchmarking is complete):
+Target architecture for real rental agencies (MVP keeps 6 core zones without DB/auth; config-driven `InspectionProfile` expands to 10-12 agency zones - 4 corners, 4 wheels, windshield, dashboard/odometer/fuel - without UI changes):
 
 1. **Fleet baseline (agency):** each vehicle stores its latest 6 `.avif` photos, `SHA-256` digests, and known marks. The accepted return state from customer A automatically becomes the baseline for customer B.
 2. **Pre-contract pickup check (renter):** the renter opens a one-time browser link (no app install), captures 6 photos, and checks parity against the fleet baseline *before* signing or driving away — catching missed marks from the previous rental.
