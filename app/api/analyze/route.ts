@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { sha256Hex } from '@/lib/avif-server'
 import {
   createNebiusClient,
   isNebiusConfigured,
@@ -9,8 +10,9 @@ import type { SurfaceZoneId } from '@/lib/types'
 
 export const runtime = 'nodejs'
 
-const MAX_DATA_URL_CHARS = 8 * 1024 * 1024
-const IMAGE_DATA_URL_PATTERN = /^data:image\/(?:avif|jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
+const MAX_DATA_URL_CHARS = 2 * 1024 * 1024
+const HEX_64_PATTERN = /^[0-9a-f]{64}$/i
+const IMAGE_DATA_URL_PATTERN = /^data:image\/(?:avif|jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/
 const ALLOWED_ZONES = new Set<SurfaceZoneId>([
   'front',
   'rear',
@@ -66,10 +68,19 @@ export async function POST(request: Request) {
   }
   if (
     beforeDataUrl.length > MAX_DATA_URL_CHARS ||
-    afterDataUrl.length > MAX_DATA_URL_CHARS ||
-    !IMAGE_DATA_URL_PATTERN.test(beforeDataUrl) ||
-    !IMAGE_DATA_URL_PATTERN.test(afterDataUrl)
+    afterDataUrl.length > MAX_DATA_URL_CHARS
   ) {
+    return NextResponse.json(
+      {
+        error: 'payload-too-large',
+        message: 'Each image data URL must be 2 MB or smaller.',
+      },
+      { status: 413 },
+    )
+  }
+  const beforeMatch = IMAGE_DATA_URL_PATTERN.exec(beforeDataUrl)
+  const afterMatch = IMAGE_DATA_URL_PATTERN.exec(afterDataUrl)
+  if (!beforeMatch || !afterMatch) {
     return NextResponse.json(
       {
         error: 'invalid-media',
@@ -80,8 +91,22 @@ export async function POST(request: Request) {
   }
 
   const caseRef = (typeof body.caseRef === 'string' ? body.caseRef.trim() : '').slice(0, 64) || 'live-case'
-  const beforeSha256 = typeof body.beforeSha256 === 'string' ? body.beforeSha256.trim().slice(0, 64) : 'unspecified'
-  const afterSha256 = typeof body.afterSha256 === 'string' ? body.afterSha256.trim().slice(0, 64) : 'unspecified'
+  const beforeSha256 = sha256Hex(Buffer.from(beforeMatch[1], 'base64'))
+  const afterSha256 = sha256Hex(Buffer.from(afterMatch[1], 'base64'))
+  const clientBeforeSha = typeof body.beforeSha256 === 'string' ? body.beforeSha256.trim().toLowerCase() : ''
+  const clientAfterSha = typeof body.afterSha256 === 'string' ? body.afterSha256.trim().toLowerCase() : ''
+  if (
+    (clientBeforeSha && (!HEX_64_PATTERN.test(clientBeforeSha) || clientBeforeSha !== beforeSha256)) ||
+    (clientAfterSha && (!HEX_64_PATTERN.test(clientAfterSha) || clientAfterSha !== afterSha256))
+  ) {
+    return NextResponse.json(
+      {
+        error: 'hash-mismatch',
+        message: 'Provided SHA-256 does not match decoded image bytes.',
+      },
+      { status: 400 },
+    )
+  }
 
   try {
     const client = createNebiusClient()
