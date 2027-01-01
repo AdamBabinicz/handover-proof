@@ -144,7 +144,9 @@ export async function requestAvifConversion(
     })
 
     if (!response.ok) {
-      let message = `HTTP ${response.status}`
+      let message = response.status === 413
+        ? 'HTTP 413: photo exceeds the server upload limit (about 4.5 MB on Vercel serverless). Try a smaller copy or capture via camera.'
+        : `HTTP ${response.status}`
       try {
         const body = (await response.json()) as { message?: string }
         if (body.message) message = body.message
