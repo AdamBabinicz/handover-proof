@@ -476,6 +476,8 @@ export function InspectWorkspace({
         <ZoneCompareSlider
           beforeUrl={activePickup.previewUrl}
           afterUrl={activeReturn.previewUrl}
+          afterWidth={activeReturn.asset.width}
+          afterHeight={activeReturn.asset.height}
           zoneLabel={dictionary.zones[activeZone.id]}
           dictionary={dictionary}
           findings={activeAnalysis?.status === 'ok' ? activeAnalysis.data.findings : undefined}

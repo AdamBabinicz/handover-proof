@@ -4,7 +4,7 @@ import type { PointerEvent } from 'react'
 import { useId, useRef, useState } from 'react'
 import { severityStyles } from '@/components/shared/severity'
 import type { LocaleDictionary } from '@/lib/i18n/types'
-import { clampStagePercent, STAGE, STAGE_CENTER_Y } from '@/lib/stage'
+import { clampStagePercent, computeContainedRect, mapStageBoxToRect, STAGE, STAGE_CENTER_Y } from '@/lib/stage'
 import type { Severity } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -17,6 +17,8 @@ interface OverlayBox {
 interface ZoneCompareSliderProps {
   beforeUrl: string
   afterUrl: string
+  afterWidth?: number | null
+  afterHeight?: number | null
   zoneLabel: string
   dictionary: LocaleDictionary
   findings?: OverlayBox[]
@@ -27,6 +29,8 @@ type ViewMode = 'slider' | 'side-by-side'
 export function ZoneCompareSlider({
   beforeUrl,
   afterUrl,
+  afterWidth,
+  afterHeight,
   zoneLabel,
   dictionary,
   findings,
@@ -38,6 +42,7 @@ export function ZoneCompareSlider({
   const rawId = useId()
   const clipId = `inspect-wipe-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const splitX = (clampStagePercent(position) / 100) * STAGE.width
+  const imageRect = computeContainedRect(afterWidth, afterHeight)
 
   function updateFromPointer(event: PointerEvent<SVGSVGElement>) {
     const svg = svgRef.current
@@ -142,19 +147,22 @@ export function ZoneCompareSlider({
                 preserveAspectRatio="xMidYMid meet"
                 clipPath={`url(#${clipId})`}
               />
-              {findings?.map((finding, index) => (
-                <rect
-                  key={`${finding.severity}-${finding.box.x}-${finding.box.y}-${index}`}
-                  x={finding.box.x}
-                  y={finding.box.y}
-                  width={finding.box.width}
-                  height={finding.box.height}
-                  className={cn('fill-transparent', severityStyles[finding.severity].stroke)}
-                  strokeWidth={6}
-                >
-                  <title>{finding.rationale}</title>
-                </rect>
-              ))}
+              {findings?.map((finding, index) => {
+                const mapped = mapStageBoxToRect(finding.box, imageRect)
+                return (
+                  <rect
+                    key={`${finding.severity}-${finding.box.x}-${finding.box.y}-${index}`}
+                    x={mapped.x}
+                    y={mapped.y}
+                    width={mapped.width}
+                    height={mapped.height}
+                    className={cn('fill-transparent', severityStyles[finding.severity].stroke)}
+                    strokeWidth={6}
+                  >
+                    <title>{finding.rationale}</title>
+                  </rect>
+                )
+              })}
               <line
                 x1={splitX}
                 y1={0}
