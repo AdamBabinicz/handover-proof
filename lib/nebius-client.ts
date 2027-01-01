@@ -162,6 +162,17 @@ export function parseVisionPayload(
   }
 
   const root = parsed as { verdict?: unknown; retakeReason?: unknown; findings?: unknown }
+  if (
+    root.verdict !== undefined &&
+    root.verdict !== 'comparable' &&
+    root.verdict !== 'inconclusive'
+  ) {
+    throw new NebiusClientError(
+      'invalid-response',
+      'Vision model JSON "verdict" must be "comparable" or "inconclusive".',
+      502,
+    )
+  }
   if (root.verdict === 'inconclusive') {
     const reason = typeof root.retakeReason === 'string' ? root.retakeReason.trim().slice(0, 400) : ''
     return {

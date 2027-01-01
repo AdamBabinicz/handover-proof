@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import sharp from 'sharp'
 import { sha256Hex } from '@/lib/avif-server'
 import {
   createNebiusClient,
@@ -12,7 +13,7 @@ export const runtime = 'nodejs'
 
 const MAX_DATA_URL_CHARS = 2 * 1024 * 1024
 const HEX_64_PATTERN = /^[0-9a-f]{64}$/i
-const IMAGE_DATA_URL_PATTERN = /^data:image\/(?:avif|jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/
+const IMAGE_DATA_URL_PATTERN = /^data:image\/(avif|jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/
 const ALLOWED_ZONES = new Set<SurfaceZoneId>([
   'front',
   'rear',
@@ -29,6 +30,27 @@ interface AnalyzeRequestBody {
   afterDataUrl?: string
   beforeSha256?: string
   afterSha256?: string
+}
+
+async function isValidImageBuffer(
+  buffer: Buffer,
+  declaredSubtype: string,
+): Promise<boolean> {
+  if (buffer.length === 0) return false
+  try {
+    const meta = await sharp(buffer, {
+      failOn: 'error',
+      limitInputPixels: 64_000_000,
+    }).metadata()
+    const format = meta.format?.toLowerCase() ?? ''
+    if (!meta.width || !meta.height) return false
+    if (declaredSubtype === 'avif') {
+      return format === 'avif' || (format === 'heif' && meta.compression === 'av1')
+    }
+    return format === declaredSubtype
+  } catch {
+    return false
+  }
 }
 
 export async function POST(request: Request) {
@@ -73,7 +95,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: 'payload-too-large',
-        message: 'Each image data URL must be 2 MB or smaller.',
+        message: 'Each image data URL must be 2 MB or smaller (about 1.5 MB raw image).',
       },
       { status: 413 },
     )
@@ -91,8 +113,24 @@ export async function POST(request: Request) {
   }
 
   const caseRef = (typeof body.caseRef === 'string' ? body.caseRef.trim() : '').slice(0, 64) || 'live-case'
-  const beforeSha256 = sha256Hex(Buffer.from(beforeMatch[1], 'base64'))
-  const afterSha256 = sha256Hex(Buffer.from(afterMatch[1], 'base64'))
+  const beforeBuf = Buffer.from(beforeMatch[2], 'base64')
+  const afterBuf = Buffer.from(afterMatch[2], 'base64')
+  const [beforeValid, afterValid] = await Promise.all([
+    isValidImageBuffer(beforeBuf, beforeMatch[1]),
+    isValidImageBuffer(afterBuf, afterMatch[1]),
+  ])
+  if (!beforeValid || !afterValid) {
+    return NextResponse.json(
+      {
+        error: 'invalid-media',
+        message: 'Decoded image bytes are invalid or do not match the declared image format.',
+      },
+      { status: 400 },
+    )
+  }
+
+  const beforeSha256 = sha256Hex(beforeBuf)
+  const afterSha256 = sha256Hex(afterBuf)
   const clientBeforeSha = typeof body.beforeSha256 === 'string' ? body.beforeSha256.trim().toLowerCase() : ''
   const clientAfterSha = typeof body.afterSha256 === 'string' ? body.afterSha256.trim().toLowerCase() : ''
   if (

@@ -178,4 +178,15 @@ test('parseVisionPayload handles inconclusive verdict and drops speculative find
   const comparable = parseVisionPayload(JSON.stringify({ findings: [] }), 'front')
   assert.equal(comparable.verdict, 'comparable')
   assert.equal(comparable.retakeReason, null)
+
+  const explicitComparable = parseVisionPayload(
+    JSON.stringify({ verdict: 'comparable', findings: [] }),
+    'front',
+  )
+  assert.equal(explicitComparable.verdict, 'comparable')
+
+  assert.throws(
+    () => parseVisionPayload(JSON.stringify({ verdict: 'maybe', findings: [] }), 'front'),
+    (err: unknown) => err instanceof NebiusClientError && err.code === 'invalid-response',
+  )
 })
