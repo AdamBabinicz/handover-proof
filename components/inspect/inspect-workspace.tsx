@@ -29,9 +29,13 @@ import {
 import {
   buildSessionManifest,
   clearAllStoredSlots,
+  deleteStoredAnalysis,
   deleteStoredSlot,
   loadAllStoredSlots,
+  loadStoredSessionMeta,
+  saveStoredAnalysis,
   saveStoredSlot,
+  saveStoredVideoMeta,
 } from '@/lib/session-store'
 import type {
   InspectionProfile,
@@ -79,6 +83,7 @@ export function InspectWorkspace({
   const [analyses, setAnalyses] = useState<Partial<Record<SurfaceZoneId, ZoneAnalysisState>>>({})
   const uploadSeqRef = useRef<Partial<Record<SlotKey, number>>>({})
   const analysisSeqRef = useRef<Partial<Record<SurfaceZoneId, number>>>({})
+  const videoDirtyRef = useRef(false)
 
   useEffect(() => {
     const urls = previewUrlsRef.current
@@ -108,6 +113,24 @@ export function InspectWorkspace({
       }
       if (Object.keys(restored).length > 0) {
         setSlots((previous) => ({ ...restored, ...previous }))
+      }
+    })
+
+    void loadStoredSessionMeta().then((meta) => {
+      if (cancelled) return
+      if (meta.video && !videoDirtyRef.current) {
+        setVideo((previous) => previous ?? meta.video)
+      }
+      const entries = Object.entries(meta.analyses) as [SurfaceZoneId, LiveAnalysisData][]
+      if (entries.length > 0) {
+        setAnalyses((previous) => {
+          const next = { ...previous }
+          for (const [zoneId, data] of entries) {
+            if (analysisSeqRef.current[zoneId] || next[zoneId]) continue
+            next[zoneId] = { status: 'ok', data }
+          }
+          return next
+        })
       }
     })
 
@@ -150,6 +173,7 @@ export function InspectWorkspace({
       delete next[zoneId]
       return next
     })
+    void deleteStoredAnalysis(zoneId)
 
     const preview = await readImagePreview(file)
     if (uploadSeqRef.current[key] !== seq) {
@@ -273,6 +297,7 @@ export function InspectWorkspace({
       return next
     })
     void deleteStoredSlot(key)
+    void deleteStoredAnalysis(zoneId)
   }
 
   function handleExportManifest() {
@@ -315,6 +340,7 @@ export function InspectWorkspace({
     setSlots({})
     setErrors({})
     setAnalyses({})
+    videoDirtyRef.current = true
     setVideo(null)
     setVideoError(null)
     void clearAllStoredSlots()
@@ -325,8 +351,11 @@ export function InspectWorkspace({
       setVideoError(dictionary.inspect.videoUnsupported)
       return
     }
+    videoDirtyRef.current = true
+    const nextVideo = { name: file.name, sizeBytes: file.size, type: file.type }
     setVideoError(null)
-    setVideo({ name: file.name, sizeBytes: file.size, type: file.type })
+    setVideo(nextVideo)
+    void saveStoredVideoMeta(nextVideo)
   }
 
   const activePickup = slots[slotKey(activeZone.id, 'pickup')]
@@ -364,6 +393,7 @@ export function InspectWorkspace({
         ...previous,
         [zoneId]: { status: 'ok', data: response.result },
       }))
+      void saveStoredAnalysis(zoneId, response.result)
     } else if (response.status === 503 && response.code === 'nebius-not-configured') {
       setAnalyses((previous) => ({
         ...previous,
@@ -620,8 +650,10 @@ export function InspectWorkspace({
         error={videoError}
         onFile={handleVideo}
         onClear={() => {
+          videoDirtyRef.current = true
           setVideo(null)
           setVideoError(null)
+          void saveStoredVideoMeta(null)
         }}
       />
 

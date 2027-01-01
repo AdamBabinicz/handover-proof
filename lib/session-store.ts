@@ -3,8 +3,9 @@ import type { MediaAsset, Side, SurfaceZoneId } from './types.ts'
 
 export const SESSION_SCHEMA = 'handoverproof.session/v1' as const
 const DB_NAME = 'handoverproof-session'
-const DB_VERSION = 1
+const DB_VERSION = 2
 const STORE_NAME = 'slots'
+const META_STORE_NAME = 'meta'
 
 export interface StoredPhotoSlot {
   key: string
@@ -102,6 +103,9 @@ function openSessionDb(): Promise<IDBDatabase | null> {
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           db.createObjectStore(STORE_NAME, { keyPath: 'key' })
         }
+        if (!db.objectStoreNames.contains(META_STORE_NAME)) {
+          db.createObjectStore(META_STORE_NAME, { keyPath: 'key' })
+        }
       }
       req.onsuccess = () => resolve(req.result)
       req.onerror = () => resolve(null)
@@ -170,13 +174,111 @@ export async function clearAllStoredSlots(): Promise<void> {
   if (!db) return
   await new Promise<void>((resolve) => {
     try {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
+      const tx = db.transaction([STORE_NAME, META_STORE_NAME], 'readwrite')
       tx.objectStore(STORE_NAME).clear()
+      tx.objectStore(META_STORE_NAME).clear()
       tx.oncomplete = () => { db.close(); resolve() }
       tx.onerror = () => { db.close(); resolve() }
     } catch {
       db.close()
       resolve()
+    }
+  })
+}
+
+interface StoredMetaRecord {
+  key: string
+  value: unknown
+}
+
+export async function saveStoredAnalysis(
+  zoneId: SurfaceZoneId,
+  data: LiveAnalysisData,
+): Promise<void> {
+  const db = await openSessionDb()
+  if (!db) return
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(META_STORE_NAME, 'readwrite')
+      tx.objectStore(META_STORE_NAME).put({ key: 'analysis:' + zoneId, value: data })
+      tx.oncomplete = () => { db.close(); resolve() }
+      tx.onerror = () => { db.close(); resolve() }
+      tx.onabort = () => { db.close(); resolve() }
+    } catch {
+      db.close()
+      resolve()
+    }
+  })
+}
+
+export async function deleteStoredAnalysis(zoneId: SurfaceZoneId): Promise<void> {
+  const db = await openSessionDb()
+  if (!db) return
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(META_STORE_NAME, 'readwrite')
+      tx.objectStore(META_STORE_NAME).delete('analysis:' + zoneId)
+      tx.oncomplete = () => { db.close(); resolve() }
+      tx.onerror = () => { db.close(); resolve() }
+    } catch {
+      db.close()
+      resolve()
+    }
+  })
+}
+
+export async function saveStoredVideoMeta(
+  video: SessionVideoMeta | null,
+): Promise<void> {
+  const db = await openSessionDb()
+  if (!db) return
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(META_STORE_NAME, 'readwrite')
+      if (video) {
+        tx.objectStore(META_STORE_NAME).put({ key: 'video', value: video })
+      } else {
+        tx.objectStore(META_STORE_NAME).delete('video')
+      }
+      tx.oncomplete = () => { db.close(); resolve() }
+      tx.onerror = () => { db.close(); resolve() }
+      tx.onabort = () => { db.close(); resolve() }
+    } catch {
+      db.close()
+      resolve()
+    }
+  })
+}
+
+export async function loadStoredSessionMeta(): Promise<{
+  analyses: Partial<Record<SurfaceZoneId, LiveAnalysisData>>
+  video: SessionVideoMeta | null
+}> {
+  const db = await openSessionDb()
+  if (!db) return { analyses: {}, video: null }
+  return await new Promise((resolve) => {
+    try {
+      const tx = db.transaction(META_STORE_NAME, 'readonly')
+      const req = tx.objectStore(META_STORE_NAME).getAll()
+      req.onsuccess = () => {
+        const items = Array.isArray(req.result) ? (req.result as StoredMetaRecord[]) : []
+        const analyses: Partial<Record<SurfaceZoneId, LiveAnalysisData>> = {}
+        let video: SessionVideoMeta | null = null
+        for (const item of items) {
+          if (item.key === 'video' && item.value && typeof item.value === 'object') {
+            video = item.value as SessionVideoMeta
+          } else if (item.key.startsWith('analysis:') && item.value && typeof item.value === 'object') {
+            const zoneId = item.key.slice('analysis:'.length) as SurfaceZoneId
+            analyses[zoneId] = item.value as LiveAnalysisData
+          }
+        }
+        db.close()
+        resolve({ analyses, video })
+      }
+      req.onerror = () => { db.close(); resolve({ analyses: {}, video: null }) }
+    } catch {
+      db.close()
+      resolve({ analyses: {}, video: null })
     }
   })
 }
